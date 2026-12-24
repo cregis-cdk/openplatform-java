@@ -11,7 +11,7 @@
 
     <name>Cregis OpenPlatform SDK</name>
     <description>Bank-grade cryptocurrency custody service SDK for Java</description>
-    <url>https://github.com/ZoranWong/custody-openplatfrom</url>
+    <url>https://github.com/cregis-kit/openplatform-java</url>
 
     <licenses>
         <license>
@@ -28,9 +28,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/ZoranWong/custody-openplatfrom.git</connection>
-        <developerConnection>scm:git:ssh://github.com:ZoranWong/custody-openplatfrom.git</developerConnection>
-        <url>https://github.com/ZoranWong/custody-openplatfrom</url>
+        <connection>scm:git:git://github.com/cregis-kit/openplatform-java.git</connection>
+        <developerConnection>scm:git:ssh://github.com/cregis-kit/openplatform-java.git</developerConnection>
+        <url>https://github.com/cregis-kit/openplatform-java</url>
     </scm>
 
     <modules>
