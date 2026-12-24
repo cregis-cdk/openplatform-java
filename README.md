@@ -178,7 +178,7 @@ client.transaction().submitTask(authorizationId, task.getTaskId(),
 
 `MerchantRegisterRequest` 必填 `legalName`、`appId`；可选 `alias`、`email`、`jurisdiction`、`registrationNumber`、`taxId`、`entityType`、`networks`、`owner`。
 
-`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应 `registerMerchantAsync`）传入可选 `authorizationId` 后按 Resource 签名，在 `basic.authorizationId` 中携带，网关校验授权记录并据此注入 `belongToResourceKey`。
+`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应 `registerMerchantAsync`）传入可选 `authorizationId` 后按 Resource 签名，在 `basic.authorizationId` 中携带，网关校验授权记录并据此注入 `belongToResourceKey`。典型场景：把客户企业金库托管到该企业已开通的 DEDICATED 企业 TEE 环境时，只需传该企业对应的 `authorizationId`（无需也不能自行指定资源 key 或 `envMode` / `hostEcode`，网关会剥离这些字段）。
 
 `InitBoardRequest`：`guardians: List<String>`、`threshold: Integer`。
 
