@@ -212,9 +212,9 @@
 ## 8. SDK 用法示例
 
 ```java
-import com.cregis.sdk.dto.request.GetUnitAddressRequest;
-import com.cregis.sdk.dto.response.PageResponse;
-import com.cregis.sdk.dto.response.UnitAddressResponse;
+import io.github.cregiskit.openplatform.dto.request.GetUnitAddressRequest;
+import io.github.cregiskit.openplatform.dto.response.PageResponse;
+import io.github.cregiskit.openplatform.dto.response.UnitAddressResponse;
 
 // 只看有余额的地址（按余额降序）
 GetUnitAddressRequest req = GetUnitAddressRequest.builder()

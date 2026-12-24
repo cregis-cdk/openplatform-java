@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.cregis</groupId>
-    <artifactId>cregis-sdk</artifactId>
+    <groupId>io.github.cregis-kit</groupId>
+    <artifactId>openplatform-parent</artifactId>
     <version>1.2.9</version>
     <packaging>pom</packaging>
 
@@ -34,10 +34,9 @@
     </scm>
 
     <modules>
-        <module>cregis-sdk-core</module>
-        <!-- TODO: fix compilation before re-enabling -->
-        <!-- <module>cregis-sdk-http-netty</module>
-        <module>cregis-sdk-spring-boot-starter</module> -->
+        <module>openplatform-sdk</module>
+        <module>openplatform-http-netty</module>
+        <module>openplatform-spring-boot-starter</module>
     </modules>
 
     <properties>
@@ -72,13 +71,13 @@
         <dependencies>
             <!-- Core modules -->
             <dependency>
-                <groupId>com.cregis</groupId>
-                <artifactId>cregis-sdk-core</artifactId>
+                <groupId>io.github.cregis-kit</groupId>
+                <artifactId>openplatform-sdk</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.cregis</groupId>
-                <artifactId>cregis-sdk-http-netty</artifactId>
+                <groupId>io.github.cregis-kit</groupId>
+                <artifactId>openplatform-http-netty</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

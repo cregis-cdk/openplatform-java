@@ -28,4 +28,4 @@ install:
     fi
     [ -x "$MVN_DIR/bin/mvn" ] || { echo "Could not obtain Maven $MVN_VERSION"; exit 1; }
     "$MVN_DIR/bin/mvn" -v
-    "$MVN_DIR/bin/mvn" -B clean install -DskipTests -pl cregis-sdk-core -am
+    "$MVN_DIR/bin/mvn" -B clean install -DskipTests -pl openplatform-sdk -am

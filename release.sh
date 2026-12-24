@@ -13,7 +13,8 @@
 #   3. Central token: https://central.sonatype.com/account -> Generate User Token
 #      Put it in ~/.m2/settings.xml (see RELEASE.md) or export
 #      CENTRAL_USERNAME / CENTRAL_PASSWORD.
-#   4. Namespace com.cregis must already be verified on Central (it is, 1.0.0 shipped).
+#   4. Namespace io.github.cregis-kit must already be verified on Central
+#      (Central Portal -> Namespaces, verified via the cregis-kit GitHub org).
 #
 # The script fails fast: version mismatch, dirty tree, failing tests or a version
 # that already exists on Central all abort before anything is uploaded.
@@ -33,7 +34,7 @@ REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || echo 
 # Path of the SDK relative to the repo root (used for the clean-tree check and
 # the dirty-error message). "openplatform-sdk/java" in the monorepo; "." standalone.
 SDK_REL="$(realpath --relative-to="$REPO_ROOT" "$SDK_DIR" 2>/dev/null || python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' "$SDK_DIR" "$REPO_ROOT" 2>/dev/null || echo ".")"
-CENTRAL_URL="https://repo1.maven.org/maven2/com/cregis/cregis-sdk-core"
+CENTRAL_URL="https://repo1.maven.org/maven2/io/github/cregis-kit/openplatform-sdk"
 
 AUTO_PUBLISH=false
 DRY_RUN=false
@@ -89,7 +90,7 @@ info "using JDK: $($JAVA_HOME/bin/java -version 2>&1 | head -1)"
 # ---------------------------------------------------------------------------
 # 2. Rule out duplicate / already-published versions
 # ---------------------------------------------------------------------------
-if curl -fsS --max-time 15 "$CENTRAL_URL/$VERSION/cregis-sdk-core-$VERSION.pom" >/dev/null 2>&1; then
+if curl -fsS --max-time 15 "$CENTRAL_URL/$VERSION/openplatform-sdk-$VERSION.pom" >/dev/null 2>&1; then
   fail "version $VERSION already exists on Maven Central — bump the version instead of overwriting"
 fi
 ok "version $VERSION is not on Central yet"
@@ -125,7 +126,7 @@ info "running: mvnw -Prelease ${GOALS[*]}"
 "$SDK_DIR/mvnw" -Prelease "${GOALS[@]}"
 
 if [[ "$DRY_RUN" == true ]]; then
-  ok "dry run complete — artifacts in cregis-sdk-core/target/ (unsigned). Nothing uploaded."
+  ok "dry run complete — artifacts in openplatform-sdk/target/ (unsigned). Nothing uploaded."
   exit 0
 fi
 
@@ -151,14 +152,14 @@ else
 fi
 
 echo
-ok "Maven Central bundle uploaded for com.cregis:cregis-sdk-core:$VERSION"
+ok "Maven Central bundle uploaded for io.github.cregis-kit:openplatform-sdk:$VERSION"
 if [[ "$AUTO_PUBLISH" != true ]]; then
   cat <<EOF
 
 ${YELLOW}Next step:${NC} open https://central.sonatype.com/publishing/deployments
 and click "Publish" on the deployment to make $VERSION available to the world.
 It then appears at:
-  https://central.sonatype.com/artifact/com.cregis/cregis-sdk-core/$VERSION
+  https://central.sonatype.com/artifact/io.github.cregis-kit/openplatform-sdk/$VERSION
 EOF
 else
   info "artifacts become visible after syncing (~10-30 min)"

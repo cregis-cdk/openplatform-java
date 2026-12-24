@@ -34,7 +34,7 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Build, test & package
-        run: ./mvnw -B -pl cregis-sdk-core -am clean verify
+        run: ./mvnw -B -pl openplatform-sdk -am clean verify
 
   security:
     name: Dependency security scan (OSV)

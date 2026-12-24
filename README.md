@@ -10,6 +10,7 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 
 - [环境要求](#环境要求)
 - [安装](#安装)
+- [模块](#模块)
 - [快速开始](#快速开始)
 - [认证与签名](#认证与签名)
 - [API Reference](#api-reference)
@@ -33,7 +34,7 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 - Maven 3.8+（仓库内含 `mvnw`）
 
 > 本机若 `JAVA_HOME` 未设置，可使用 VS Code Java 插件自带 JDK：
-> `export JAVA_HOME=/Users/wang/.vscode/extensions/redhat.java-1.57.0-darwin-x64/jre/25.0.4.1-macosx-x86_64`
+> `export JAVA_HOME=/Users/wang/.vscode/extensions/redhat.java-1.59.0-darwin-x64/jre/25.0.5.1-macosx-x86_64`
 
 ---
 
@@ -41,8 +42,8 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 
 ```xml
 <dependency>
-    <groupId>com.cregis</groupId>
-    <artifactId>cregis-sdk-core</artifactId>
+    <groupId>io.github.cregis-kit</groupId>
+    <artifactId>openplatform-sdk</artifactId>
     <version>1.2.9</version>
 </dependency>
 ```
@@ -52,19 +53,31 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 在 SDK 目录下（独立仓库即仓库根；monorepo 内为 `openplatform-sdk/java/`）：
 
 ```bash
-./mvnw -pl cregis-sdk-core -am install -DskipTests
+./mvnw -pl openplatform-sdk -am install -DskipTests
 ```
+
+---
+
+## 模块
+
+| 模块 | 坐标 | 说明 |
+|------|------|------|
+| `openplatform-sdk` | `io.github.cregis-kit:openplatform-sdk` | 核心 SDK（签名、HTTP 抽象、错误模型、DTO、默认 OkHttp 实现） |
+| `openplatform-http-netty` | `io.github.cregis-kit:openplatform-http-netty` | 可选 Netty HTTP 客户端（`httpClientType=netty`，需 `io.netty:netty-all`） |
+| `openplatform-spring-boot-starter` | `io.github.cregis-kit:openplatform-spring-boot-starter` | Spring Boot 自动配置（`cregis.sdk.*` 配置前缀） |
+
+Java 包根：`io.github.cregiskit.openplatform`（`com.cregis.sdk.*` 改名为 `io.github.cregiskit.openplatform.*`）。
 
 ---
 
 ## 快速开始
 
 ```java
-import com.cregis.sdk.CregisClient;
-import com.cregis.sdk.core.config.SdkConfig;
-import com.cregis.sdk.dto.request.*;
-import com.cregis.sdk.dto.response.*;
-import com.cregis.sdk.dto.model.PayTo;
+import io.github.cregiskit.openplatform.CregisClient;
+import io.github.cregiskit.openplatform.core.config.SdkConfig;
+import io.github.cregiskit.openplatform.dto.request.*;
+import io.github.cregiskit.openplatform.dto.response.*;
+import io.github.cregiskit.openplatform.dto.model.PayTo;
 
 SdkConfig config = SdkConfig.builder()
         .appId("your-app-id")
