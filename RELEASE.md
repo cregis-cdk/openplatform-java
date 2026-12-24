@@ -95,9 +95,10 @@ gpg --list-secret-keys --keyid-format LONG
 
 | Secret | 内容 |
 |--------|------|
-| `MAVEN_CENTRAL_USERNAME` | Central Portal Token 用户名 |
-| `MAVEN_GPG_PRIVATE_KEY` | GPG 私钥的 **ASCII armor** 文本（见下） |
-| `MAVEN_GPG_PASSPHRASE` | 生成密钥时设置的密码；未设置密码则填任意占位值并在工作流外处理 |
+| `CENTRAL_USERNAME` | Central Portal Token 用户名 |
+| `CENTRAL_PASSWORD` | Central Portal Token 密码 |
+| `GPG_PRIVATE_KEY` | GPG 私钥的 **ASCII armor** 文本（见下） |
+| `GPG_PASSPHRASE` | 生成密钥时设置的密码；未设置密码则填任意占位值 |
 
 导出私钥：
 
@@ -108,15 +109,18 @@ gpg --armor --export-secret-keys <KEY_ID>
 
 ### 2. 触发
 
-GitHub → **Actions** → **Release Java SDK** → **Run workflow** → 输入版本号（如 `1.2.0`）。
+两种方式（均触发 ci.yml 的 `release` job）：
+
+- **手动**：GitHub → **Actions** → **Java SDK CI** → **Run workflow** → 填 `release_version`（如 `1.2.0`）
+- **打 tag**：`git tag -a java-sdk-v1.2.0 -m "Java SDK release 1.2.0" && git push origin java-sdk-v1.2.0`
 
 工作流会：
 
-1. 用 `versions:set` 同步版本
-2. 导入 GPG 私钥
-3. `mvn -Prelease clean deploy`
-4. 提交版本变更并打 tag
-5. 上传完成后到 <https://central.sonatype.com/publishing/deployments> 点 **Publish**
+1. 用 `versions:set` 同步版本（只改构建时的 pom，不回写提交）
+2. 导入 GPG 私钥（来自 Secrets）
+3. `mvn -Prelease -Dcentral.autoPublish=true deploy` 上传并自动发布
+4. 若 tag 不存在则创建并推送 `java-sdk-v<version>`
+5. 上传完成后到 <https://central.sonatype.com/publishing/deployments> 查看发布状态
 
 ---
 
