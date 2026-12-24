@@ -244,7 +244,7 @@
 
                     mvn -Prelease deploy
 
-                Requirements (all supplied by .github/workflows/release-java-sdk.yml):
+                Requirements (all supplied by .github/workflows/ci.yml):
                   * GPG signing key + passphrase (central requires signed artifacts)
                   * Central Portal user token (Settings > Generate User Token)
                 When the profile is inactive (default `mvn package`/`mvn test`),

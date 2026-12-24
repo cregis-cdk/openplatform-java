@@ -49,8 +49,9 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 
 本地构建：
 
+在 SDK 目录下（独立仓库即仓库根；monorepo 内为 `openplatform-sdk/java/`）：
+
 ```bash
-cd openplatform-sdk/java
 ./mvnw -pl cregis-sdk-core -am install -DskipTests
 ```
 

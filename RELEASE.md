@@ -62,9 +62,9 @@ gpg --list-secret-keys --keyid-format LONG
 
 ## 二、本地一键发布
 
-```bash
-cd openplatform-sdk/java
+三者在仓库根目录执行（独立仓库根即 SDK 目录；monorepo 内为 `openplatform-sdk/java/`）：
 
+```bash
 ./release.sh 1.2.0            # 上传，停在 Validated；到网站点 Publish
 ./release.sh 1.2.0 --auto     # 上传并自动发布
 ./release.sh --dry-run 1.2.0  # 只构建+测试，不上传
@@ -75,7 +75,7 @@ cd openplatform-sdk/java
 1. 校验版本号格式，并同步 `pom.xml` 版本
 2. 自动定位 JDK（本机可使用 VS Code Java 插件自带 JDK）
 3. 查询 Central，**版本已存在则直接终止**（Central 不允许覆盖同一版本）
-4. 检查 `openplatform-sdk/java` 是否有未提交改动
+4. 检查仓库是否有未提交改动
 5. 检查 GPG 私钥与 Central 凭据
 6. 执行 `mvn -Prelease clean verify`（含单元测试 + 签名）
 7. 执行 `mvn -Prelease deploy` 上传 bundle
@@ -87,7 +87,7 @@ cd openplatform-sdk/java
 
 ## 三、GitHub Actions 自动发布
 
-工作流：`.github/workflows/release-java-sdk.yml`（手动触发）
+工作流：`.github/workflows/ci.yml`（推 `java-sdk-v*` tag，或手动触发 workflow_dispatch）
 
 ### 1. 配置仓库 Secrets
 
