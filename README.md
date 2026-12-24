@@ -171,12 +171,14 @@ client.transaction().submitTask(authorizationId, task.getTaskId(),
 
 | 方法 | 说明 | 返回字段要点 | 可能业务码 |
 |------|------|------|------|
-| `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest)` | 三方平台注册企业，幂等；返回 `ecode` / `vaultCode` / `authorizedId`（首次注册，等同 `authorizeId`）/ `alreadyExists` | `ecode` / `vaultCode` / `authorizedId` / `alreadyExists` | `400036`、`400067`、`400099`、`400103`、`400109`、`400438` |
+| `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest)` / `registerMerchant(MerchantRegisterRequest, String authorizationId)` | 三方平台注册企业，幂等；`authorizationId` 可选，传入时按 Resource 签名并在 `basic.authorizationId` 携带（网关据此解析 `belongToResourceKey`）；返回 `ecode` / `vaultCode` / `authorizedId`（首次注册，等同 `authorizeId`）/ `alreadyExists` | `ecode` / `vaultCode` / `authorizedId` / `alreadyExists` | `400036`、`400067`、`400099`、`400103`、`400109`、`400438` |
 | `ConsoleUserResponse addUser(String authorizationId, AddUserRequest)` | 添加企业用户（1.2.6 起返回用户详情，此前为 `Map<String, Object>`） | `ConsoleUserResponse`：`id` / `email` / `pk` / `state` / `ecode` | `400011`、`400067`、`400099`、`400103` |
 | `BoardResponse initBoard(String authorizationId, InitBoardRequest)` | 初始化 Board（护卫队） | `BoardResponse`：`id` / `userInfos` / `threshold` / `status` | `400005`、`400008`、`400070`、`400103`、`400127` |
 | `AuditTaskResponse updateBoard(String authorizationId, UpdateBoardRequest)` | 修改 Board；返回审批任务，改动需按门限签名后生效 | `AuditTaskResponse`：`taskId` / `state` / `signers` | `400030`、`400103`、`400119`、`400127` |
 
 `MerchantRegisterRequest` 必填 `legalName`、`appId`；可选 `alias`、`email`、`jurisdiction`、`registrationNumber`、`taxId`、`entityType`、`networks`、`owner`。
+
+`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应 `registerMerchantAsync`）传入可选 `authorizationId` 后按 Resource 签名，在 `basic.authorizationId` 中携带，网关校验授权记录并据此注入 `belongToResourceKey`。
 
 `InitBoardRequest`：`guardians: List<String>`、`threshold: Integer`。
 

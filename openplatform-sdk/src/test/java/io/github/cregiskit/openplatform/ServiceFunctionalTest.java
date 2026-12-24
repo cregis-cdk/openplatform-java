@@ -2,9 +2,13 @@ package io.github.cregiskit.openplatform;
 
 import io.github.cregiskit.openplatform.core.config.SdkConfig;
 import io.github.cregiskit.openplatform.core.http.OkHttpClientAdapter;
+import io.github.cregiskit.openplatform.core.sign.Signer;
 import io.github.cregiskit.openplatform.dto.request.*;
 import io.github.cregiskit.openplatform.dto.response.*;
 import io.github.cregiskit.openplatform.service.*;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -14,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -164,6 +169,32 @@ class ServiceFunctionalTest {
         assertEquals("E1", result.getEcode());
         RecordedRequest req = server.takeRequest();
         assertEquals("/api/thirdparty/merchant/register", req.getPath());
+    }
+
+    @Test
+    @DisplayName("registerMerchant with authorizationId sends resource signature")
+    void registerMerchantWithAuthorizationId() throws Exception {
+        enqueueSuccess("{\"ecode\":\"E1\",\"resourceAccessKey\":\"rak\",\"alreadyExists\":true}");
+        MerchantService svc = new MerchantService(config, http);
+
+        MerchantRegisterResponse result = svc.registerMerchant(
+                MerchantRegisterRequest.builder().legalName("Acme").appId(APP_ID).build(), RAK);
+
+        assertNotNull(result);
+        assertEquals("E1", result.getEcode());
+        RecordedRequest req = server.takeRequest();
+        assertEquals("/api/thirdparty/merchant/register", req.getPath());
+
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode body = mapper.readTree(req.getBody().readUtf8());
+        JsonNode basic = body.path("basic");
+        assertEquals(RAK, basic.path("authorizationId").asText());
+
+        Map<String, Object> business = mapper.convertValue(body.path("business"),
+                new TypeReference<Map<String, Object>>() {});
+        String expected = Signer.calculateResourceSignature(APP_SECRET, APP_ID, RAK,
+                basic.path("timestamp").asLong(), basic.path("nonce").asText(), business);
+        assertEquals(expected, basic.path("signature").asText());
     }
 
     @Test

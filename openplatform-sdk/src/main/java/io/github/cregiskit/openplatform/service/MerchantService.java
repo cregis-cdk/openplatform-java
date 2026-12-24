@@ -6,6 +6,7 @@ import io.github.cregiskit.openplatform.core.sign.Signer;
 import io.github.cregiskit.openplatform.dto.request.MerchantRegisterRequest;
 import io.github.cregiskit.openplatform.dto.response.MerchantRegisterResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
@@ -13,10 +14,15 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Merchant service - handles enterprise registration.
- * Does NOT use resourceAccessKey; returns one on success.
+ * Does NOT require resourceAccessKey; returns one on success.
+ * An optional authorizationId may be passed: when present it is sent in
+ * {@code basic.authorizationId}, signed with the resource signature, and the
+ * gateway derives belongToResourceKey from the authorization record.
  */
 @Slf4j
 public class MerchantService {
+
+    private static final String REGISTER_PATH = "/api/thirdparty/merchant/register";
 
     private final SdkConfig config;
     private final HttpClient httpClient;
@@ -33,22 +39,43 @@ public class MerchantService {
      * POST /api/thirdparty/merchant/register
      */
     public MerchantRegisterResponse registerMerchant(MerchantRegisterRequest request) {
-        Map<String, Object> business = objectMapper.convertValue(request, Map.class);
-        Map<String, Object> basic = Signer.buildBasicInfo(config.getAppId(), config.getAppSecret(), business);
-        String jsonBody = Signer.buildSignatureBody(basic, business);
+        return registerMerchant(request, null);
+    }
 
-        String url = config.getBaseUrl() + "/api/thirdparty/merchant/register";
+    /**
+     * Register merchant enterprise with an optional authorizationId.
+     * When authorizationId is non-blank the request carries it in {@code basic}
+     * and is signed with the resource signature; otherwise Basic signature.
+     */
+    public MerchantRegisterResponse registerMerchant(MerchantRegisterRequest request, String authorizationId) {
+        String url = config.getBaseUrl() + REGISTER_PATH;
         log.debug("POST {}", url);
 
-        return httpClient.post(url, jsonBody, MerchantRegisterResponse.class);
+        return httpClient.post(url, buildJsonBody(request, authorizationId), MerchantRegisterResponse.class);
     }
 
     public CompletableFuture<MerchantRegisterResponse> registerMerchantAsync(MerchantRegisterRequest request) {
-        Map<String, Object> business = objectMapper.convertValue(request, Map.class);
-        Map<String, Object> basic = Signer.buildBasicInfo(config.getAppId(), config.getAppSecret(), business);
-        String jsonBody = Signer.buildSignatureBody(basic, business);
+        return registerMerchantAsync(request, null);
+    }
 
-        String url = config.getBaseUrl() + "/api/thirdparty/merchant/register";
-        return httpClient.postAsync(url, jsonBody, MerchantRegisterResponse.class);
+    public CompletableFuture<MerchantRegisterResponse> registerMerchantAsync(MerchantRegisterRequest request,
+                                                                              String authorizationId) {
+        String url = config.getBaseUrl() + REGISTER_PATH;
+        log.debug("POST {}", url);
+
+        return httpClient.postAsync(url, buildJsonBody(request, authorizationId), MerchantRegisterResponse.class);
+    }
+
+    private String buildJsonBody(MerchantRegisterRequest request, String authorizationId) {
+        Map<String, Object> business = objectMapper.convertValue(request, new TypeReference<Map<String, Object>>() {});
+        Map<String, Object> basic = hasText(authorizationId)
+                ? Signer.buildBasicInfoWithAuthorization(config.getAppId(), config.getAppSecret(),
+                        authorizationId, business)
+                : Signer.buildBasicInfo(config.getAppId(), config.getAppSecret(), business);
+        return Signer.buildSignatureBody(basic, business);
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }
