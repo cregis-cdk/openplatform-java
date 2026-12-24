@@ -2,7 +2,7 @@
 
 Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元、地址、币种/资金控制/白名单、出金/归集、审批、商户与企业用户、Board、交易记录、回调验签** 全部业务接口。所有接口均提供同步与异步（`CompletableFuture`）两种调用方式。
 
-**当前版本：1.2.9**
+**当前版本：2.0.0**
 
 ---
 
@@ -42,9 +42,9 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 
 ```xml
 <dependency>
-    <groupId>io.github.cregis-kit</groupId>
+    <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-sdk</artifactId>
-    <version>1.2.9</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
@@ -62,22 +62,22 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 
 | 模块 | 坐标 | 说明 |
 |------|------|------|
-| `openplatform-sdk` | `io.github.cregis-kit:openplatform-sdk` | 核心 SDK（签名、HTTP 抽象、错误模型、DTO、默认 OkHttp 实现） |
-| `openplatform-http-netty` | `io.github.cregis-kit:openplatform-http-netty` | 可选 Netty HTTP 客户端（`httpClientType=netty`，需 `io.netty:netty-all`） |
-| `openplatform-spring-boot-starter` | `io.github.cregis-kit:openplatform-spring-boot-starter` | Spring Boot 自动配置（`cregis.sdk.*` 配置前缀） |
+| `openplatform-sdk` | `io.github.cregis-cdk:openplatform-sdk` | 核心 SDK（签名、HTTP 抽象、错误模型、DTO、默认 OkHttp 实现） |
+| `openplatform-http-netty` | `io.github.cregis-cdk:openplatform-http-netty` | 可选 Netty HTTP 客户端（`httpClientType=netty`，需 `io.netty:netty-all`） |
+| `openplatform-spring-boot-starter` | `io.github.cregis-cdk:openplatform-spring-boot-starter` | Spring Boot 自动配置（`cregis.sdk.*` 配置前缀） |
 
-Java 包根：`io.github.cregiskit.openplatform`（`com.cregis.sdk.*` 改名为 `io.github.cregiskit.openplatform.*`）。
+Java 包根：`io.github.cregiscdk.openplatform`（`com.cregis.sdk.*` 改名为 `io.github.cregiscdk.openplatform.*`）。
 
 ---
 
 ## 快速开始
 
 ```java
-import io.github.cregiskit.openplatform.CregisClient;
-import io.github.cregiskit.openplatform.core.config.SdkConfig;
-import io.github.cregiskit.openplatform.dto.request.*;
-import io.github.cregiskit.openplatform.dto.response.*;
-import io.github.cregiskit.openplatform.dto.model.PayTo;
+import io.github.cregiscdk.openplatform.CregisClient;
+import io.github.cregiscdk.openplatform.core.config.SdkConfig;
+import io.github.cregiscdk.openplatform.dto.request.*;
+import io.github.cregiscdk.openplatform.dto.response.*;
+import io.github.cregiscdk.openplatform.dto.model.PayTo;
 
 SdkConfig config = SdkConfig.builder()
         .appId("your-app-id")
@@ -379,6 +379,11 @@ try {
 CI 发布：GitHub Actions → **Release Java SDK** → 输入版本号（需先配置仓库 Secrets，见 `RELEASE.md`）。
 
 ## 版本与变更
+
+### 2.0.0
+
+- **组织与坐标迁移（破坏性变更）**：GitHub 组织 `cregis-kit` → `cregis-cdk`；Maven 坐标 `io.github.cregis-kit:*` → `io.github.cregis-cdk:*`；Java 包名 `io.github.cregiskit.openplatform.*` → `io.github.cregiscdk.openplatform.*`，升级需同步修改 import 与依赖坐标。
+- `MerchantService.registerMerchant` 新增可选 `authorizationId` 重载（`registerMerchant(request, authorizationId)` / `registerMerchantAsync`）：传入时按 Resource 签名，用于把客户企业金库托管到其已开通的 DEDICATED 企业 TEE 环境。
 
 ### 1.2.9
 

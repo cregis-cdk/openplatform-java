@@ -1,6 +1,6 @@
 # Java SDK 发布指南（Maven Central）
 
-发布地址：<https://central.sonatype.com/artifact/io.github.cregis-kit/openplatform-sdk>
+发布地址：<https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>
 
 仓库已配置好发布流程：`pom.xml` 的 `release` profile 会签名并调用 **Central Portal publishing plugin**，把 bundle 上传到 `central.sonatype.com`。
 
@@ -56,7 +56,7 @@ gpg --list-secret-keys --keyid-format LONG
 
 ### 4. 命名空间
 
-`io.github.cregis-kit` 已通过 GitHub 仓库验证（对应 GitHub 组织 `cregis-kit`），无需重复验证。
+`io.github.cregis-cdk` 已通过 GitHub 仓库验证（对应 GitHub 组织 `cregis-cdk`），无需重复验证。
 
 ---
 
@@ -131,13 +131,13 @@ gpg --armor --export-secret-keys <KEY_ID>
 
 ```xml
 <dependency>
-    <groupId>io.github.cregis-kit</groupId>
+    <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-sdk</artifactId>
     <version>1.2.0</version>
 </dependency>
 ```
 
-- 页面：<https://central.sonatype.com/artifact/io.github.cregis-kit/openplatform-sdk/1.2.0>
+- 页面：<https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk/1.2.0>
 
 ---
 
@@ -148,5 +148,5 @@ gpg --armor --export-secret-keys <KEY_ID>
 | `401 Unauthorized` | `settings.xml` 中 server id 不是 `central`，或 Token 未正确填写 |
 | `Invalid signature` | GPG 公钥未上传到 keyserver，或密码错误 |
 | `Version already exists` | 该版本已发布，Central 不允许覆盖；提升版本号 |
-| `Namespace not verified` | `io.github.cregis-kit` 需在 Central 完成域名验证（当前已完成） |
+| `Namespace not verified` | `io.github.cregis-cdk` 需在 Central 完成域名验证（当前已完成） |
 | 部署卡在 `Validating` | 去 portal 查看失败原因，常见为缺少 sources/javadoc jar（pom 已配置）或 POM 缺少 license/developer/scm 信息 |

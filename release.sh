@@ -13,8 +13,8 @@
 #   3. Central token: https://central.sonatype.com/account -> Generate User Token
 #      Put it in ~/.m2/settings.xml (see RELEASE.md) or export
 #      CENTRAL_USERNAME / CENTRAL_PASSWORD.
-#   4. Namespace io.github.cregis-kit must already be verified on Central
-#      (Central Portal -> Namespaces, verified via the cregis-kit GitHub org).
+#   4. Namespace io.github.cregis-cdk must already be verified on Central
+#      (Central Portal -> Namespaces, verified via the cregis-cdk GitHub org).
 #
 # The script fails fast: version mismatch, dirty tree, failing tests or a version
 # that already exists on Central all abort before anything is uploaded.
@@ -34,7 +34,7 @@ REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || echo 
 # Path of the SDK relative to the repo root (used for the clean-tree check and
 # the dirty-error message). "openplatform-sdk/java" in the monorepo; "." standalone.
 SDK_REL="$(realpath --relative-to="$REPO_ROOT" "$SDK_DIR" 2>/dev/null || python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' "$SDK_DIR" "$REPO_ROOT" 2>/dev/null || echo ".")"
-CENTRAL_URL="https://repo1.maven.org/maven2/io/github/cregis-kit/openplatform-sdk"
+CENTRAL_URL="https://repo1.maven.org/maven2/io/github/cregis-cdk/openplatform-sdk"
 
 AUTO_PUBLISH=false
 DRY_RUN=false
@@ -152,14 +152,14 @@ else
 fi
 
 echo
-ok "Maven Central bundle uploaded for io.github.cregis-kit:openplatform-sdk:$VERSION"
+ok "Maven Central bundle uploaded for io.github.cregis-cdk:openplatform-sdk:$VERSION"
 if [[ "$AUTO_PUBLISH" != true ]]; then
   cat <<EOF
 
 ${YELLOW}Next step:${NC} open https://central.sonatype.com/publishing/deployments
 and click "Publish" on the deployment to make $VERSION available to the world.
 It then appears at:
-  https://central.sonatype.com/artifact/io.github.cregis-kit/openplatform-sdk/$VERSION
+  https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk/$VERSION
 EOF
 else
   info "artifacts become visible after syncing (~10-30 min)"

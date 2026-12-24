@@ -1,0 +1,55 @@
+package io.github.cregiscdk.openplatform.service;
+
+import io.github.cregiscdk.openplatform.core.config.SdkConfig;
+import io.github.cregiscdk.openplatform.core.http.HttpClient;
+import io.github.cregiscdk.openplatform.core.sign.Signer;
+import io.github.cregiscdk.openplatform.dto.request.AddUserRequest;
+import io.github.cregiscdk.openplatform.dto.response.ConsoleUserResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * User service - handles user management for third-party platforms.
+ */
+@Slf4j
+public class UserService {
+
+    private final SdkConfig config;
+    private final HttpClient httpClient;
+    private final ObjectMapper objectMapper;
+
+    public UserService(SdkConfig config, HttpClient httpClient) {
+        this.config = config;
+        this.httpClient = httpClient;
+        this.objectMapper = new ObjectMapper();
+    }
+
+    /**
+     * Add a user (三方平台添加用户).
+     * POST /api/thirdparty/user/add
+     */
+    public ConsoleUserResponse addUser(String authorizationId, AddUserRequest request) {
+        Map<String, Object> business = objectMapper.convertValue(request, Map.class);
+        Map<String, Object> basic = Signer.buildBasicInfoWithAuthorization(
+                config.getAppId(), config.getAppSecret(), authorizationId, business);
+        String jsonBody = Signer.buildSignatureBody(basic, business);
+
+        String url = config.getBaseUrl() + "/api/thirdparty/user/add";
+        log.debug("POST {}", url);
+
+        return httpClient.post(url, jsonBody, ConsoleUserResponse.class);
+    }
+
+    public CompletableFuture<ConsoleUserResponse> addUserAsync(String authorizationId, AddUserRequest request) {
+        Map<String, Object> business = objectMapper.convertValue(request, Map.class);
+        Map<String, Object> basic = Signer.buildBasicInfoWithAuthorization(
+                config.getAppId(), config.getAppSecret(), authorizationId, business);
+        String jsonBody = Signer.buildSignatureBody(basic, business);
+
+        String url = config.getBaseUrl() + "/api/thirdparty/user/add";
+        return httpClient.postAsync(url, jsonBody, ConsoleUserResponse.class);
+    }
+}

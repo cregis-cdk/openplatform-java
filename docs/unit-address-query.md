@@ -2,7 +2,7 @@
 
 > 接口：`POST /api/thirdparty/treasury/address-by-account/{cusAccountId}`
 > 上游：`POST /api/third-party/get-unit-address/{resourceAccessKey}/{cusAccountId}`
-> 适用版本：Java SDK **1.2.9+**
+> 适用版本：Java SDK **2.0.0+**
 
 根据商户账户 ID（`cusAccountId`）分页查询该账户下的可用地址列表，并**回填链上余额**。
 币种与网络由账户决定，调用方**无需**传 `coinId` / `network`。
@@ -212,9 +212,9 @@
 ## 8. SDK 用法示例
 
 ```java
-import io.github.cregiskit.openplatform.dto.request.GetUnitAddressRequest;
-import io.github.cregiskit.openplatform.dto.response.PageResponse;
-import io.github.cregiskit.openplatform.dto.response.UnitAddressResponse;
+import io.github.cregiscdk.openplatform.dto.request.GetUnitAddressRequest;
+import io.github.cregiscdk.openplatform.dto.response.PageResponse;
+import io.github.cregiscdk.openplatform.dto.response.UnitAddressResponse;
 
 // 只看有余额的地址（按余额降序）
 GetUnitAddressRequest req = GetUnitAddressRequest.builder()

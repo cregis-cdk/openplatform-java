@@ -4,14 +4,14 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>io.github.cregis-kit</groupId>
+    <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-parent</artifactId>
-    <version>1.2.9</version>
+    <version>2.0.0</version>
     <packaging>pom</packaging>
 
     <name>Cregis OpenPlatform SDK</name>
     <description>Bank-grade cryptocurrency custody service SDK for Java</description>
-    <url>https://github.com/cregis-kit/openplatform-java</url>
+    <url>https://github.com/cregis-cdk/openplatform-java</url>
 
     <licenses>
         <license>
@@ -28,9 +28,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/cregis-kit/openplatform-java.git</connection>
-        <developerConnection>scm:git:ssh://github.com/cregis-kit/openplatform-java.git</developerConnection>
-        <url>https://github.com/cregis-kit/openplatform-java</url>
+        <connection>scm:git:git://github.com/cregis-cdk/openplatform-java.git</connection>
+        <developerConnection>scm:git:ssh://github.com/cregis-cdk/openplatform-java.git</developerConnection>
+        <url>https://github.com/cregis-cdk/openplatform-java</url>
     </scm>
 
     <modules>
@@ -71,12 +71,12 @@
         <dependencies>
             <!-- Core modules -->
             <dependency>
-                <groupId>io.github.cregis-kit</groupId>
+                <groupId>io.github.cregis-cdk</groupId>
                 <artifactId>openplatform-sdk</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.cregis-kit</groupId>
+                <groupId>io.github.cregis-cdk</groupId>
                 <artifactId>openplatform-http-netty</artifactId>
                 <version>${project.version}</version>
             </dependency>
