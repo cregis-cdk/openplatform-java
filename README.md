@@ -1,44 +1,85 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cregis-cdk/.github/main/assets/logo-horizontal-white.svg">
+    <img src="https://raw.githubusercontent.com/cregis-cdk/.github/main/assets/logo-horizontal.svg" width="320" alt="Cregis CDK">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://cregis-cdk.github.io">官网</a> ·
+  <a href="https://github.com/cregis-cdk">GitHub 组织</a> ·
+  <a href="https://github.com/cregis-cdk/openplatform-java">Java SDK</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License: Apache-2.0">
+  <img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21">
+  <img src="https://img.shields.io/badge/Maven%20Central-io.github.cregis--cdk-c71a36.svg" alt="Maven Central: io.github.cregis-cdk">
+</p>
+
 # Cregis OpenPlatform Java SDK
 
-Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元、地址、币种/资金控制/白名单、出金/归集、审批、商户与企业用户、Board、交易记录、回调验签** 全部业务接口。所有接口均提供同步与异步（`CompletableFuture`）两种调用方式。
+## 简介
+
+Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元（Treasury Unit）、地址、币种 / 资金控制 / 白名单、出金 / 归集、任务审批、商户与企业用户、Board（护卫队）、交易记录、回调验签** 全部业务接口。
 
 **当前版本：2.0.0**
+
+**特性要点**
+
+- 同步 + 异步：每个接口都提供同步方法与对应的 `...Async` 方法，异步返回 `CompletableFuture<T>`
+- 自动签名：Basic 与 Resource 两种签名由 SDK 计算，无需手工拼签名串
+- 序列化与网关一致：嵌套对象 key 递归排序，数组元素顺序保留、数组内对象排序，`null` 字段剔除
+- 统一入口 `CregisClient`，按领域获取服务：`oauth()`、`treasury()`、`payout()`、`transaction()`、`merchant()`、`user()`、`board()`、`fundControl()`、`whitelist()`、`callback()`
+- 统一错误模型 `CregisSdkException`：保留原始业务码，并提供 `SdkErrorCode` 分类与可重试判断
+- 内置回调验签 `onCallback`（校验 `X-App-Id`、`X-Timestamp` 时间窗、HMAC-SHA256）
+- 默认 OkHttp HTTP 客户端，可选 `openplatform-http-netty`（Netty）；提供 Spring Boot 自动配置
 
 ---
 
 ## 目录
 
+- [简介](#简介)
 - [环境要求](#环境要求)
 - [安装](#安装)
 - [模块](#模块)
 - [快速开始](#快速开始)
+- [配置](#配置)
 - [认证与签名](#认证与签名)
 - [API Reference](#api-reference)
   - [OAuth](#oauth)
-  - [商户 / 用户 / Board](#商户--用户--board)
+  - [商户注册](#商户注册)
+  - [用户](#用户)
+  - [Board](#board)
   - [财务单元 Treasury](#财务单元-treasury)
   - [地址](#地址)
   - [币种 / 资金控制 / 白名单](#币种--资金控制--白名单)
-  - [出金 / 归集 / 审批](#出金--归集--审批)
+  - [出金 / 归集](#出金--归集)
+  - [任务审批](#任务审批)
   - [交易记录](#交易记录)
-  - [回调验签](#回调验签)
+- [回调验签](#回调验签)
 - [错误处理](#错误处理)
-- [环境](#环境)
+- [环境地址](#环境地址)
 - [版本与变更](#版本与变更)
+- [相关链接](#相关链接)
+- [License](#license)
 
 ---
 
 ## 环境要求
 
-- JDK 17+
-- Maven 3.8+（仓库内含 `mvnw`）
-
-> 本机若 `JAVA_HOME` 未设置，可使用 VS Code Java 插件自带 JDK：
-> `export JAVA_HOME=/Users/wang/.vscode/extensions/redhat.java-1.59.0-darwin-x64/jre/25.0.5.1-macosx-x86_64`
+| 项 | 要求 |
+|---|---|
+| JDK | **21+**（`pom.xml` 中 `maven.compiler.source/target` 均为 `21`） |
+| Maven | 3.8+；仓库自带 `./mvnw`，无需本机安装 Maven |
+| 可选 | Netty HTTP 客户端：需引入 `io.netty:netty-all`（4.2.x，`openplatform-http-netty` 中为 `provided`） |
+| 可选 | Spring Boot Starter：要求 **Spring Boot 4**（构建基线 `4.0.11`） |
 
 ---
 
 ## 安装
+
+### Maven
 
 ```xml
 <dependency>
@@ -48,12 +89,25 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 </dependency>
 ```
 
-本地构建：
+### Gradle
 
-在 SDK 目录下（独立仓库即仓库根；monorepo 内为 `openplatform-sdk/java/`）：
+```groovy
+implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.0'
+```
+
+Maven Central 页面：<https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>。
+
+从源码构建（独立仓库根目录，或 monorepo 的 `openplatform-sdk/java/` 下）：
 
 ```bash
 ./mvnw -pl openplatform-sdk -am install -DskipTests
+```
+
+运行测试：
+
+```bash
+./mvnw -pl openplatform-sdk -am test          # 单元测试
+./mvnw -pl openplatform-sdk -am verify        # 全部测试（含集成测试，缺少凭证时自动跳过）
 ```
 
 ---
@@ -61,12 +115,15 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 ## 模块
 
 | 模块 | 坐标 | 说明 |
-|------|------|------|
-| `openplatform-sdk` | `io.github.cregis-cdk:openplatform-sdk` | 核心 SDK（签名、HTTP 抽象、错误模型、DTO、默认 OkHttp 实现） |
-| `openplatform-http-netty` | `io.github.cregis-cdk:openplatform-http-netty` | 可选 Netty HTTP 客户端（`httpClientType=netty`，需 `io.netty:netty-all`） |
-| `openplatform-spring-boot-starter` | `io.github.cregis-cdk:openplatform-spring-boot-starter` | Spring Boot 自动配置（`cregis.sdk.*` 配置前缀） |
+|---|---|---|
+| `openplatform-parent` | `io.github.cregis-cdk:openplatform-parent` | 父 POM，统一版本与依赖管理（各模块的 `<parent>`） |
+| `openplatform-sdk` | `io.github.cregis-cdk:openplatform-sdk` | 核心 SDK：签名、HTTP 抽象、错误模型、DTO、默认 OkHttp 实现 |
+| `openplatform-http-netty` | `io.github.cregis-cdk:openplatform-http-netty` | 可选 Netty HTTP 客户端（需自行引入 `io.netty:netty-all` 4.2.x） |
+| `openplatform-spring-boot-starter` | `io.github.cregis-cdk:openplatform-spring-boot-starter` | Spring Boot 4 自动配置（配置前缀 `cregis.sdk`）；Netty 客户端为可选依赖 |
 
-Java 包根：`io.github.cregiscdk.openplatform`（`com.cregis.sdk.*` 改名为 `io.github.cregiscdk.openplatform.*`）。
+Java 包根为 `io.github.cregiscdk.openplatform`。
+
+> 迁移提示：旧包名 `com.cregis.sdk.*` 在 1.x 中已改为 `io.github.cregiscdk.openplatform.*`（2.0.0 又从 `io.github.cregiskit.openplatform.*` 迁到当前包名），升级请同步修改 import 与依赖坐标。
 
 ---
 
@@ -75,210 +132,381 @@ Java 包根：`io.github.cregiscdk.openplatform`（`com.cregis.sdk.*` 改名为 
 ```java
 import io.github.cregiscdk.openplatform.CregisClient;
 import io.github.cregiscdk.openplatform.core.config.SdkConfig;
+import io.github.cregiscdk.openplatform.dto.model.PayTo;
 import io.github.cregiscdk.openplatform.dto.request.*;
 import io.github.cregiscdk.openplatform.dto.response.*;
-import io.github.cregiscdk.openplatform.dto.model.PayTo;
+
+import java.util.List;
 
 SdkConfig config = SdkConfig.builder()
-        .appId("your-app-id")
+        .appId("your-app-id")            // 应用 ID（UUID）
         .appSecret("your-app-secret")
         .baseUrl("https://custody-sit.cregis.ae/openplatform")
         .build();
 
 CregisClient client = new CregisClient(config);
 
-// 1. 获取授权地址
-//    注意：当前网关把 permissions 序列化为 JSON，授权页却按逗号拆分，
-//    传入非空列表会导致授权页初始化失败，因此这里不设置 permissions（默认 ['read']）。
+// 1. 获取授权地址（Basic 签名）
 AuthorizationResponse auth = client.oauth().getAuthorizationUrl(
         GetAuthorizationUrlRequest.builder()
+                .permissions(List.of("treasury:read", "payout:create")) // 可选；不传默认 ['read']
                 .state("random-state")
                 .callback("https://your-app.com/oauth/callback")
+                .token("your-user-token")                                // 必填，用于回调身份映射
                 .build());
+String authorizeUrl = auth.getAuthorizeUrl();
 
-// 2. 前端打开 authorizeUrl 完成授权；Custody 后台会回调网关创建授权记录
-//    授权页 / Web SDK 把 authorizeId 返回给前端，再由你的后端保存
-String authorizationId = authorizeIdFromFrontend;
+// 2. 前端打开 authorizeUrl 完成授权；授权页通过 postMessage 返回 authorizationId（即 authorizeId），
+//    由你的后端保存，后续业务接口作为 authorizationId 传入（Resource 签名）。
+String authorizationId = "authorize-id-from-auth-page";
 
-// 3. 查询账户并出金
-List<UnitAccountResponse> accounts = client.treasury().listUnitAccount(authorizationId, 80L);
+// 3. 查询财务单元与账户
+List<TreasuryUnitResponse> units = client.treasury().listTreasuryUnits(
+        authorizationId,
+        ListTreasuryUnitsRequest.builder().pageNum(1).pageSize(10).build());
+Long unitId = units.get(0).getId();
 
+List<UnitAccountResponse> accounts = client.treasury().listUnitAccount(authorizationId, unitId);
+Long fromAccountId = accounts.get(0).getId();
+
+// 4. 发起出金（返回审批任务）
 AuditTaskResponse task = client.payout().createPayout(authorizationId,
         CreatePayoutRequest.builder()
-                .unitId(80L)
+                .unitId(unitId)
+                .fromAccountId(fromAccountId)
                 .coinId("CLCC")
                 .network("ethereum-sepolia")
+                .fromAddress("0x0000000000000000000000000000000000000000")
+                .orderId("ORDER-0001")
                 .merchantType("NON_FINANCIAL_CORPORATE")
                 .payTo(List.of(PayTo.builder()
                         .to("0x0000000000000000000000000000000000000000")
-                        .amount(100)
+                        .amount(100L)
                         .build()))
                 .build());
 
-// 4. 提交审批
+// 5. 提交审批
 client.transaction().submitTask(authorizationId, task.getTaskId(),
         SubmitTaskRequest.builder().confirmed(true).build());
 ```
+
+> 异步调用：将上述 `client.xxx().method(...)` 换成 `client.xxx().methodAsync(...)`，返回 `CompletableFuture<T>`。
+> 异常统一为 `CregisSdkException`（见 [错误处理](#错误处理)）。
+
+---
+
+## 配置
+
+### SdkConfig
+
+```java
+SdkConfig config = SdkConfig.builder()
+        .appId("your-app-id")
+        .appSecret("your-app-secret")
+        .baseUrl("https://custody-sit.cregis.ae/openplatform")
+        .build();
+
+CregisClient client = new CregisClient(config);          // 默认 OkHttp
+```
+
+| 字段 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `appId` | `String` | — | 应用 ID（UUID），必填 |
+| `appSecret` | `String` | — | 应用密钥，必填 |
+| `baseUrl` | `String` | — | 网关地址，必填 |
+| `httpClientType` | `String` | `okhttp` | `okhttp` / `netty`；Spring Boot starter 据此选择 `HttpClient` bean |
+| `connectTimeout` | `int` | `10` | 连接超时（秒） |
+| `readTimeout` | `int` | `30` | 读取超时（秒） |
+| `maxRetries` | `int` | `3` | 保留字段（当前客户端未使用） |
+| `webhookEnabled` | `boolean` | `false` | 保留字段（当前客户端未使用） |
+| `webhookPath` | `String` | `/cregis/callback` | 保留字段（当前客户端未使用） |
+| `callbackTimestampToleranceMs` | `long` | `300000`（5 分钟） | 回调 `X-Timestamp` 允许的最大时钟偏差（毫秒）；设为 `0` 关闭时间窗校验 |
+
+`appId` / `appSecret` / `baseUrl` 任一缺失或为空时，`new CregisClient(config)` 抛出 `IllegalStateException`。
+
+自定义 HTTP 实现：
+
+```java
+import io.github.cregiscdk.openplatform.http.netty.NettyHttpClientAdapter;
+
+// Netty 实现（需引入 openplatform-http-netty 与 io.netty:netty-all）
+CregisClient nettyClient = new CregisClient(config, new NettyHttpClientAdapter(10));
+```
+
+### Spring Boot Starter
+
+```xml
+<dependency>
+    <groupId>io.github.cregis-cdk</groupId>
+    <artifactId>openplatform-spring-boot-starter</artifactId>
+    <version>2.0.0</version>
+</dependency>
+```
+
+`application.yml`（要求 Spring Boot 4）：
+
+```yaml
+cregis:
+  sdk:
+    app-id: your-app-id
+    app-secret: your-app-secret
+    base-url: https://custody-sit.cregis.ae/openplatform
+    http-client-type: okhttp      # okhttp / netty
+    connect-timeout: 10s
+    read-timeout: 30s
+    max-retries: 3
+```
+
+自动配置注册 `CregisClient` 与 `HttpClient` bean（均带 `@ConditionalOnMissingBean`）；`http-client-type: netty` 时会注册 `NettyHttpClientAdapter` bean（需自行引入 `openplatform-http-netty` 与 `io.netty:netty-all`）。
 
 ---
 
 ## 认证与签名
 
-`SdkConfig` 字段：
+SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求体并计算签名，调用方只需提供 `appId` / `appSecret` / `baseUrl`。
 
-| 字段 | 类型 | 默认 | 说明 |
-|------|------|------|------|
-| `appId` | `String` | — | 应用 ID（UUID），必填 |
-| `appSecret` | `String` | — | 应用密钥，必填 |
-| `baseUrl` | `String` | — | 网关地址，必填 |
-| `httpClientType` | `String` | `okhttp` | HTTP 实现 |
-| `connectTimeout` | `int` | `10` | 连接超时（秒） |
-| `readTimeout` | `int` | `30` | 读取超时（秒） |
-| `maxRetries` | `int` | `3` | 最大重试次数 |
-| `webhookEnabled` | `boolean` | `false` | 是否启用 webhook |
-| `webhookPath` | `String` | `/cregis/callback` | webhook 路径 |
+| 场景 | 适用接口 | 签名串 |
+|---|---|---|
+| Basic | `oauth/authorizeUrl`；`merchant/register`（未传 `authorizationId` 时） | `MD5(appSecret + appId + timestamp + nonce + MD5(businessJSON))` |
+| Resource | 其余业务接口；`merchant/register` 传入 `authorizationId` 时 | `MD5(appSecret + appId + authorizationId + timestamp + nonce + MD5(businessJSON))` |
 
-缺少 `appId` / `appSecret` / `baseUrl` 时构造抛出 `IllegalStateException`。
-
-**签名**（SDK 自动计算）：
-
-| 场景 | 签名串 |
-|------|--------|
-| Basic | `MD5(appSecret + appId + timestamp + nonce + MD5(business))` |
-| Resource | `MD5(appSecret + appId + authorizationId + timestamp + nonce + MD5(business))` |
-
-`business` 序列化时递归排序对象 key，**数组元素顺序保留、数组内对象排序**，与网关校验一致。`timestamp` 为 Unix 秒。
+- `timestamp` 为 Unix **秒**；`nonce` 为 32 位随机字母数字串；签名结果为 32 位小写十六进制 MD5。
+- `basic` 字段：`appId`、`timestamp`、`nonce`、`signature`；Resource 签名额外携带 `authorizationId`。
+- `business` 序列化时递归排序对象 key，**数组元素顺序保留、数组内对象 key 排序**，值为 `null` 的字段剔除。
+- Resource 签名中的 `authorizationId` 即授权页返回的 `authorizeId`（由 Custody 内部调用网关 `oauth/verify` 生成，开发者无需调用该接口）。
+- 请求附带 `User-Agent: io.github.cregis-cdk:openplatform-sdk/<version> (java)` 与 `X-SDK-Name` / `X-SDK-Version` / `X-SDK-Language` 头，供网关在 API 日志中记录 SDK 身份。
 
 ---
 
 ## API Reference
 
-所有服务通过 `CregisClient` 获取：`oauth()`、`treasury()`、`payout()`、`transaction()`、`merchant()`、`user()`、`board()`、`fundControl()`、`whitelist()`、`callback()`。
+所有服务通过 `CregisClient` 获取：`oauth()`、`treasury()`、`payout()`、`transaction()`、`merchant()`、`user()`、`board()`、`fundControl()`、`whitelist()`、`callback()`；回调入口 `onCallback(...)` 直接位于 `CregisClient` 上。
 
-异步版本统一为方法名 + `Async`，返回 `CompletableFuture<T>`。
+异步版本统一为方法名 + `Async`，返回 `CompletableFuture<T>`（下表不重复列出）。
 
 ### OAuth
 
 | 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
-| `AuthorizationResponse getAuthorizationUrl(GetAuthorizationUrlRequest)` | 获取授权 URL，返回 `authorizeUrl` + `expiresIn` |
+|---|---|---|---|
+| `AuthorizationResponse getAuthorizationUrl(GetAuthorizationUrlRequest)` | 获取授权 URL，`POST /api/thirdparty/oauth/authorizeUrl` | `authorizeUrl` / `expiresIn` | — |
 
-`GetAuthorizationUrlRequest`：`permissions: List<String>`、`state`、`callback`、`token`（均为可选；当前请勿设置 `permissions`，见上方注意事项）。
+`GetAuthorizationUrlRequest`：`token`（必填，开发者生成的 token，用于授权回调身份映射）；`permissions`（可选，`List<String>`，请求的权限范围）、`state`（可选，防 CSRF）、`callback`（可选，授权结果回调地址）。
 
-> `POST /api/thirdparty/oauth/verify` 由 Custody 后台在用户授权成功后回调网关，**不是开发者接口**，SDK 不提供对应方法。
+标准权限范围（`GET /api/thirdparty/oauth/scopes` 返回同一清单）：`treasury:read`、`transaction:read`、`treasury:create`、`payout:create`、`treasury:config`、`merchant:register`、`org:manage`。不传 `permissions` 时授权页默认按 `['read']` 展示。
 
-### 商户 / 用户 / Board
+> 前端打开 `authorizeUrl` 完成授权后，授权页通过 postMessage 返回 `authorizationId`（即 `authorizeId`），Web SDK 暴露为 `{ status, authorizeId }`；该值由你后端保存，直接作为后续业务请求的 `authorizationId`。
+> `POST /api/thirdparty/oauth/verify` 由 Custody 在用户授权成功后内部调用，**不是开发者接口**，SDK 不提供对应方法。
+
+### 商户注册
+
+`client.merchant()`：
 
 | 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
-| `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest)` / `registerMerchant(MerchantRegisterRequest, String authorizationId)` | 三方平台注册企业，幂等；`authorizationId` 可选，传入时按 Resource 签名并在 `basic.authorizationId` 携带（网关据此解析 `belongToResourceKey`）；返回 `ecode` / `vaultCode` / `authorizedId`（首次注册，等同 `authorizeId`）/ `alreadyExists` | `ecode` / `vaultCode` / `authorizedId` / `alreadyExists` | `400036`、`400067`、`400099`、`400103`、`400109`、`400438` |
-| `ConsoleUserResponse addUser(String authorizationId, AddUserRequest)` | 添加企业用户（1.2.6 起返回用户详情，此前为 `Map<String, Object>`） | `ConsoleUserResponse`：`id` / `email` / `pk` / `state` / `ecode` | `400011`、`400067`、`400099`、`400103` |
-| `BoardResponse initBoard(String authorizationId, InitBoardRequest)` | 初始化 Board（护卫队） | `BoardResponse`：`id` / `userInfos` / `threshold` / `status` | `400005`、`400008`、`400070`、`400103`、`400127` |
-| `AuditTaskResponse updateBoard(String authorizationId, UpdateBoardRequest)` | 修改 Board；返回审批任务，改动需按门限签名后生效 | `AuditTaskResponse`：`taskId` / `state` / `signers` | `400030`、`400103`、`400119`、`400127` |
+|---|---|---|---|
+| `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest)` | 三方平台注册企业（Basic 签名），`POST /api/thirdparty/merchant/register`，幂等 | `ecode` / `vaultCode` / `authorizedId` / `alreadyExists` | `400036`、`400067`、`400099`、`400103`、`400109`、`400438` |
+| `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest, String authorizationId)` | 同上，但传入 `authorizationId` 后按 Resource 签名并在 `basic.authorizationId` 携带 | 同上 | 同上 |
 
-`MerchantRegisterRequest` 必填 `legalName`、`appId`；可选 `alias`、`email`、`jurisdiction`、`registrationNumber`、`taxId`、`entityType`、`networks`、`owner`。
+`MerchantRegisterRequest`：必填 `legalName`、`appId`；可选 `alias`、`email`、`dbaName`、`jurisdiction`、`registrationNumber`、`dateOfIncorporation`、`taxId`、`entityType`、`networks`、`owner`。
 
-`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应 `registerMerchantAsync`）传入可选 `authorizationId` 后按 Resource 签名，在 `basic.authorizationId` 中携带，网关校验授权记录并据此注入 `belongToResourceKey`。典型场景：把客户企业金库托管到该企业已开通的 DEDICATED 企业 TEE 环境时，只需传该企业对应的 `authorizationId`（无需也不能自行指定资源 key 或 `envMode` / `hostEcode`，网关会剥离这些字段）。
+`MerchantRegisterResponse.authorizedId`：网关在**首次注册成功**时返回的授权记录 ID（等同 `authorizeId`），可直接作为后续请求的 `basic.authorizationId`；`alreadyExists=true` 时不返回。`resourceAccessKey` 为上游字段，经网关响应时会被剥离。
 
-`InitBoardRequest`：`guardians: List<String>`、`threshold: Integer`。
+**可选 `authorizationId` 的用途**：`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应的 `registerMerchantAsync` 重载）传入 `authorizationId` 时改为 Resource 签名，并在 `basic.authorizationId` 中携带，网关校验授权记录后解析 `resourceKey` 并作为 `business.belongToResourceKey` 转发。典型场景：把客户企业金库托管到该企业已开通的 **DEDICATED 企业 TEE** 环境时，只需传该企业对应的 `authorizationId`；`envMode` / `hostEcode` 等字段会被网关剥离，**无需也不能**自行指定。
 
-`UpdateBoardRequest`：可选 `guardians`、`threshold`、`businessId`（三方业务 id，1.2.8 新增）、`lang`、`note`、`validUntilTime`（签名有效期，单位分钟，custody 默认 1440）。
+### 用户
+
+`client.user()`：
+
+| 方法 | 说明 | 返回字段要点 | 可能业务码 |
+|---|---|---|---|
+| `ConsoleUserResponse addUser(String authorizationId, AddUserRequest)` | 添加企业用户，`POST /api/thirdparty/user/add` | `ConsoleUserResponse`：`id` / `email` / `pk` / `state` / `ecode` | `400011`、`400067`、`400099`、`400103` |
+
+`AddUserRequest`：`email`、`password`、`publicKey`、`ecode`、`role`。
+
+### Board
+
+`client.board()`（护卫队 / 审批委员会）：
+
+| 方法 | 说明 | 返回字段要点 | 可能业务码 |
+|---|---|---|---|
+| `BoardResponse initBoard(String authorizationId, InitBoardRequest)` | 初始化 Board，`POST /api/thirdparty/board/init` | `BoardResponse`：`id` / `userInfos` / `threshold` / `status` | `400005`、`400008`、`400070`、`400103`、`400127` |
+| `AuditTaskResponse updateBoard(String authorizationId, UpdateBoardRequest)` | 修改 Board，`POST /api/thirdparty/board/update`；返回审批任务，改动需按门限签名后生效 | `AuditTaskResponse`：`taskId` / `state` / `signers` | `400030`、`400103`、`400119`、`400127` |
+
+`InitBoardRequest`：`guardians: List<String>`、`threshold: Integer`，可选 `lang`、`note`。
+
+`UpdateBoardRequest`：均可选——`guardians`、`threshold`、`businessId`（三方业务 id，不传由 custody 生成）、`lang`、`note`、`validUntilTime`（签名有效期，单位分钟，custody 默认 1440）。
 
 ### 财务单元 Treasury
 
 `client.treasury()`：
 
 | 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
-| `createTreasuryUnit(String, CreateTreasuryUnitRequest)` | `TreasuryUnitResponse`（`id` 即 `unitId`） | `TreasuryUnitResponse`：`id`（= `unitId`）/ `ecode` / `status` | `400056`、`400103`、`400112`、`400127` |
-| `createCustomUnit(String, CreateCustomUnitRequest)` | `TreasuryUnitResponse` | `TreasuryUnitResponse`：`id` / `accounts` / `status` | `400056`、`400062`、`400103`、`400112`、`400127` |
-| `listTreasuryUnits(String, ListTreasuryUnitsRequest)` | `List<TreasuryUnitResponse>` | `List<TreasuryUnitResponse>`：数组，不分页包装 | `400103` |
-| `listUnitAccount(String, Long unitId)` | `List<UnitAccountResponse>` | `List<UnitAccountResponse>`：`id`（= `cusAccountId`）/ `type` / `coinId` / `network` | `400103` |
+|---|---|---|---|
+| `TreasuryUnitResponse createTreasuryUnit(String authorizationId, CreateTreasuryUnitRequest)` | 创建财务单元，`POST /api/thirdparty/treasury/create` | `TreasuryUnitResponse`：`id`（= `unitId`）/ `ecode` / `status` | `400056`、`400103`、`400112`、`400127` |
+| `TreasuryUnitResponse createCustomUnit(String authorizationId, CreateCustomUnitRequest)` | 创建自定义结构财务单元，`POST /api/thirdparty/treasury/create-custom` | `TreasuryUnitResponse`：`id` / `accounts` / `status` | `400056`、`400062`、`400103`、`400112`、`400127` |
+| `List<TreasuryUnitResponse> listTreasuryUnits(String authorizationId, ListTreasuryUnitsRequest)` | 查询财务单元列表，`POST /api/thirdparty/treasury/list` | 数组（无分页包装） | `400103` |
+| `List<UnitAccountResponse> listUnitAccount(String authorizationId, Long unitId)` | 查询账户列表，`POST /api/thirdparty/treasury/list-unit-account/{unitId}` | `UnitAccountResponse`：`id`（= `cusAccountId`）/ `type` / `coinId` / `network` | `400103` |
 
 `CreateTreasuryUnitRequest` 必填 `unitName`、`businessScope`、`topology`、`coinIds`、`primaryManager`、`payoutManager`。
+`ListTreasuryUnitsRequest`：`pageNum`、`pageSize`、`sortFields`。
 
 ### 地址
 
-| 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
-| `PageResponse<UnitAddressResponse> getUnitAddressByAccount(String, Long cusAccountId, GetUnitAddressRequest)` | **按账户查询可用地址（分页，含链上余额）** | `UnitAddressResponse`：`address` / `coinId` / `network` / `status` / `holdAmount` / **`balance`**（链上余额，最小单位字符串） | `400042`、`400103`、`400006`、`400441` |
-| `PageResponse<UnitAddressResponse> getUnitAddress(String, GetUnitAddressRequest)` | ⚠️**已废弃**：按 accountType 查询（上游旧接口已删除，调用将失败） | 改用 `getUnitAddressByAccount` | — |
-| `AccountAddressResponse[] createUnitAddress(String, CreateUnitAddressRequest)` | 按账户类型创建地址，返回新建地址（1.2.6 起由 `void` 修正） | `AccountAddressResponse[]`：`address` / `status` / `cusAccountId` | `400006`、`400012`、`400103` |
-| `List<AccountAddressResponse> createUnitAddressByAccount(String, Long cusAccountId, Integer number)` | 按账户创建地址，返回新建地址（1.2.6 起元素类型改为 `AccountAddressResponse`） | `List<AccountAddressResponse>`：同上 | `400012`、`400103` |
+`client.treasury()`：
 
-**地址查询（v1 破坏性变更，2026-12-14）：**
-- `getUnitAddressByAccount` 走 `POST /api/thirdparty/treasury/address-by-account/{cusAccountId}`，币种/网络**由账户（cusAccountId）决定**，`GetUnitAddressRequest` 的 `coinId` / `network` **已废弃、传入会被忽略**。
+| 方法 | 说明 | 返回字段要点 | 可能业务码 |
+|---|---|---|---|
+| `PageResponse<UnitAddressResponse> getUnitAddressByAccount(String authorizationId, Long cusAccountId, GetUnitAddressRequest)` | **按账户查询可用地址（分页，含链上余额）**，`POST /api/thirdparty/treasury/address-by-account/{cusAccountId}` | `UnitAddressResponse`：`address` / `coinId` / `network` / `status` / `holdAmount` / **`balance`**（链上余额，最小单位字符串） | `400042`、`400103`、`400006`、`400441` |
+| `PageResponse<UnitAddressResponse> getUnitAddress(String authorizationId, GetUnitAddressRequest)` | ⚠️ **已废弃**：按 accountType 查询（上游旧接口已删除，调用将失败） | 改用 `getUnitAddressByAccount` | — |
+| `AccountAddressResponse[] createUnitAddress(String authorizationId, CreateUnitAddressRequest)` | 按账户类型创建地址，`POST /api/thirdparty/treasury/create-unit-address/{unitId}/{accountType}/{network}/{coinId}/{number}` | `AccountAddressResponse[]`：`address` / `status` / `cusAccountId` | `400006`、`400012`、`400103` |
+| `List<AccountAddressResponse> createUnitAddressByAccount(String authorizationId, Long cusAccountId, Integer number)` | 按账户创建地址，`POST /api/thirdparty/treasury/create-unit-address-by-account/{cusAccountId}/{number}` | `List<AccountAddressResponse>`：`address` / `status` / `cusAccountId` | `400012`、`400103` |
+
+**地址查询（v1 破坏性变更）**
+
+- `getUnitAddressByAccount` 走 `POST /api/thirdparty/treasury/address-by-account/{cusAccountId}`，币种 / 网络**由账户（`cusAccountId`）决定**，`GetUnitAddressRequest` 的 `coinId` / `network` **已废弃、传入会被忽略**。
+- `GetUnitAddressRequest`：`unitId`（必填）、`pageSize`、`pageNum`、`accountType`（保留字段）、`balanceGt`（链上最小单位，十进制字符串）；`coinId`、`network` 标 `@Deprecated`。
 - 新增 `balanceGt`（链上最小单位，十进制字符串）：
   - **传** → 余额过滤（`balance > balanceGt`，严格大于，按余额降序；`total` 取上游过滤后的总数，本页条数可能小于 `pageSize`；上游查询失败返回 `400441`，不降级）。
   - **不传** → 按创建时间倒序，并回填本页 `balance`（查不到置 `"0"`）。
-- 响应 `UnitAddressResponse` 新增 `balance`（链上最小单位，如 USDT-TRC20 精度 6，`"5000000000"` = 5000 USDT），账户 ID 字段为 `accountId`。
+- 响应 `UnitAddressResponse` 新增 `balance`（链上最小单位，如 USDT-TRC20 精度 6，`"5000000000"` = 5000 USDT），账户 ID 字段为 `accountId`（`vaultAccountId` 标 `@Deprecated`）。
 - ⚠️ 旧 `getUnitAddress()`（走已删除的 `/treasury/address`）已标 `@Deprecated`，请迁移到 `getUnitAddressByAccount()`。
 - 📖 完整对接说明（字段、两条查询路径、响应示例、错误码、SDK 示例）：[`docs/unit-address-query.md`](docs/unit-address-query.md)
 
 ### 币种 / 资金控制 / 白名单
 
-| 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
-| `List<AuditTaskResponse> addCoins(String, AddUnitCoinsRequest)` | 添加币种，返回审批任务 | `List<AuditTaskResponse>`：审批任务数组 | `400006`、`400012`、`400042`、`400056`、`400070`、`400103`、`400127`、`400215`、`400216` |
-| `AuditTaskResponse updateFundControl(String, FundControlUpdateRequest)` | 更新资金控制，返回审批任务（1.2.6 起由 `void` 修正） | `AuditTaskResponse`：`taskId` / `taskOperation: FUND_FLOW` | `400006`、`400030`、`400103`、`400120` |
-| `AuditTaskResponse updateWhitelist(String, WhitelistUpdateRequest)` | 更新白名单，返回审批任务 | `AuditTaskResponse`：`taskId` / `taskOperation: SET_WHITE_LIST` | `400026`、`400027`、`400030`、`400103` |
+| 方法 | 所属服务 | 说明 | 返回字段要点 | 可能业务码 |
+|---|---|---|---|---|
+| `List<AuditTaskResponse> addCoins(String authorizationId, AddUnitCoinsRequest)` | `treasury()` | 给财务单元添加币种 / 网络，`POST /api/thirdparty/treasury/add-coins` | 审批任务数组 | `400006`、`400012`、`400042`、`400056`、`400070`、`400103`、`400127`、`400215`、`400216` |
+| `AuditTaskResponse updateFundControl(String authorizationId, FundControlUpdateRequest)` | `fundControl()` | 更新资金流控制规则，`POST /api/thirdparty/treasury/fund-control-update` | `AuditTaskResponse`：`taskId` / `taskOperation: FUND_FLOW` | `400006`、`400030`、`400103`、`400120` |
+| `AuditTaskResponse updateWhitelist(String authorizationId, WhitelistUpdateRequest)` | `whitelist()` | 更新白名单，`POST /api/thirdparty/treasury/whitelist-update` | `AuditTaskResponse`：`taskId` / `taskOperation: SET_WHITE_LIST` | `400026`、`400027`、`400030`、`400103` |
 
-> `FundControlUpdateRequest`、`WhitelistUpdateRequest` 自 1.2.8 起新增可选 `businessId`（三方业务 id）；不传时由 custody 生成。
+`AddUnitCoinsRequest`：`treasuryUnitId`、`coinIds`（`List<CoinDto>`）、`accountFundControls`（按账户维度的资金流规则，不传只加币种不改资金流）、`note`。
+`FundControlUpdateRequest`：`cusAccountId`、`treasuryUnitId`、`fundControls`、`note`，可选 `businessId`（三方业务 id，不传由 custody 生成）。
+`WhitelistUpdateRequest`：`addItems`、`removeItems`、`treasuryUnitId`、`cusAccountId`、`allowListEnabled`、`note`，可选 `businessId`、`lang`。
 
-### 出金 / 归集 / 审批
+### 出金 / 归集
 
-`client.payout()` / `client.transaction()`：
+`client.payout()` 与 `client.treasury()`：
 
-| 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
-| `AuditTaskResponse createPayout(String, CreatePayoutRequest)` | 发起出金，返回审批任务 | `AuditTaskResponse`：`taskId` / `state` / `signContent` / `signers` | `300004`、`400006`、`400011`、`400013`、`400042`、`400048`、`400101`、`400103`、`400127`、`400214`、`400440`、`400441` |
-| `PageResponse<PayoutResponse> listTransferOutOrders(String, QueryRequest)` | 出金订单 | `PageResponse<PayoutResponse>`：`orderState` / `payToList` / `txId` | `400103` |
-| `PageResponse<TransferInOrderResponse> listTransferInOrders(String, QueryRequest)` | 入金订单 | `PageResponse<TransferInOrderResponse>`：`orderState` / `cpAddress` / `amount` | `400103` |
-| `void submitTask(String, String taskId, SubmitTaskRequest)` | 提交审批 | `void`（成功时 `data` 为 `null`） | `400001`、`400013`、`400103` |
-| `PageResponse<AuditTaskResponse> listTasks(String, TaskListRequest)` | 查询任务列表（1.2.7 新增，另有 `listTasksAsync`） | `PageResponse<AuditTaskResponse>`：`records` / `total` / `current` / `size`（上游无 `pages`） | `400103` |
-| `List<AuditTaskResponse> getTaskDetail(String, TaskDetailRequest)` | 获取任务详情（1.2.8 新增，另有 `getTaskDetailAsync`） | `List<AuditTaskResponse>`：无分页包装 | `400103` |
-| `PayoutResponse pooling(String, PoolingRequest)` | 发起归集 | `PayoutResponse`：`orderId` / `orderState` / `taskId` | `300004`、`400006`、`400042`、`400083`、`400102`、`400103` |
+| 方法 | 所属服务 | 说明 | 返回字段要点 | 可能业务码 |
+|---|---|---|---|---|
+| `AuditTaskResponse createPayout(String authorizationId, CreatePayoutRequest)` | `payout()` | 发起出金，`POST /api/thirdparty/treasury/payout` | `AuditTaskResponse`：`taskId` / `state` / `signContent` / `signers` | `300004`、`400006`、`400011`、`400013`、`400042`、`400048`、`400101`、`400103`、`400127`、`400214`、`400440`、`400441` |
+| `PayoutResponse pooling(String authorizationId, PoolingRequest)` | `treasury()` | 发起归集，`POST /api/thirdparty/treasury/pooling` | `PayoutResponse`：`orderId` / `orderState` / `taskId` | `300004`、`400006`、`400042`、`400083`、`400102`、`400103` |
+| `PageResponse<PayoutResponse> listTransferOutOrders(String authorizationId, QueryRequest)` | `payout()` | 出金订单，`POST /api/thirdparty/treasury/transfer-out-orders` | `PageResponse<PayoutResponse>`：`orderState` / `payToList` / `txId` | `400103` |
+| `PageResponse<TransferInOrderResponse> listTransferInOrders(String authorizationId, QueryRequest)` | `payout()` | 入金订单，`POST /api/thirdparty/treasury/transfer-in-orders` | `PageResponse<TransferInOrderResponse>`：`orderState` / `cpAddress` / `amount` | `400103` |
 
-`CreatePayoutRequest` 必填 `payTo`、`fromAccountId`、`unitId`、`coinId`、`network`、`fromAddress`、`orderId`、`merchantType`（前 7 项为上游 `ThirdPayoutRequest` 的必填字段）。
-`SubmitTaskRequest`：`confirmed: boolean`，可选 `signatures: Map<String, List<String>>`。
-`TaskListRequest`：全部可选，`pageNum`（从 1 开始）、`pageSize`、`businessId`、`taskType`（`orders` / `issues`）、`taskId`、`state`。
-`TaskDetailRequest`：`businessId`、`taskType`（`orders` / `issues`）均必填。
+`CreatePayoutRequest` 必填 `payTo`、`fromAccountId`、`unitId`、`coinId`、`network`、`fromAddress`、`orderId`、`merchantType`（对应上游 `ThirdPayoutRequest` 必填字段）；另有 `operation`（`withdraw` / `allocate` / `payout`）、`toCusAccountId`（`allocate` 必填）、`username`、`userId`、`note`、`lang`、`initiator`、`travelRule`。
+`PoolingRequest`：`unitId`、`fromAccountId`、`address`、`amount`、`coinId`、`network`、`includes`、`excludes`、`lang`、`note`。
+`QueryRequest`：`pageIndex`、`pageSize`、`sortFields`、`queryList`（每项含 `key` / `value` / `oper` / `join`）。
 
 > 归集仅允许 platform 创建的 acquiring 账户作为来源，否则 custody 返回 `120042 ONLY_ACQUIRING_ACCOUNT_ALLOWED`。
+
+### 任务审批
+
+`client.transaction()`：
+
+| 方法 | 说明 | 返回字段要点 | 可能业务码 |
+|---|---|---|---|
+| `void submitTask(String authorizationId, String taskId, SubmitTaskRequest)` | 提交审批 / 拒绝，`POST /api/thirdparty/treasury/submit-task/{taskId}` | `void`（成功时 `data` 为 `null`） | `400001`、`400013`、`400103` |
+| `PageResponse<AuditTaskResponse> listTasks(String authorizationId, TaskListRequest)` | 查询任务列表，`POST /api/thirdparty/treasury/tasks` | `records` / `total` / `current` / `size`（上游无 `pages`） | `400103` |
+| `List<AuditTaskResponse> getTaskDetail(String authorizationId, TaskDetailRequest)` | 获取任务详情，`POST /api/thirdparty/task/detail` | 数组（无分页包装） | `400103` |
+
+`SubmitTaskRequest`：`confirmed: boolean`，可选 `signatures: Map<String, List<String>>`。
+`TaskListRequest`：全部可选——`pageNum`（从 1 开始）、`pageSize`、`businessId`、`taskType`（`orders` 资金任务 / `issues` 系统操作）、`taskId`、`state`。
+`TaskDetailRequest`：`businessId`、`taskType`（`orders` / `issues`）必填。
 
 ### 交易记录
 
 `client.transaction()`：
 
 | 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
-| `listActivities(String, QueryRequest)` | `PageResponse<TransactionResponse>` | `PageResponse<TransactionResponse>`：`direction` / `status` / `travelRuleStatus` | `400103` |
-| `listFundRecords(String, QueryRequest)` | `PageResponse<FundRecordResponse>` | `PageResponse<FundRecordResponse>`：`txType` / `direction` / `fromAddr` / `toAddr` | `400103` |
-| `listUnitFundRecords(String, QueryRequest)` | `PageResponse<UnitFundRecordResponse>` | `PageResponse<UnitFundRecordResponse>`：`txType` / `ledgerId` | `400103` |
+|---|---|---|---|
+| `PageResponse<TransactionResponse> listActivities(String authorizationId, QueryRequest)` | 活动记录，`POST /api/thirdparty/treasury/activities` | `TransactionResponse`：`direction` / `status` / `travelRuleStatus` | `400103` |
+| `PageResponse<FundRecordResponse> listFundRecords(String authorizationId, QueryRequest)` | 账户级资金流水，`POST /api/thirdparty/treasury/fund-records` | `FundRecordResponse`：`txType` / `direction` / `fromAddr` / `toAddr` | `400103` |
+| `PageResponse<UnitFundRecordResponse> listUnitFundRecords(String authorizationId, QueryRequest)` | 财务单元级资金流水，`POST /api/thirdparty/treasury/unit-fund-records` | `UnitFundRecordResponse`：`txType` / `ledgerId` | `400103` |
 
 `PageResponse<T>`：`records`、`total`、`current`、`size`、`pages`。
 
-### 回调验签
+---
 
-`client.callback()` 提供回调签名校验，算法与 Node SDK 一致：
+## 回调验签
+
+平台回调（授权回调、交易/审批回调等）由 SDK 校验签名。算法：
 
 ```
 无 event：HMAC-SHA256(appSecret, appId + "." + timestamp + "." + md5(sortedJSON(data)))
 有 event：HMAC-SHA256(appSecret, appId + "." + event + "." + timestamp + "." + md5(sortedJSON(data)))
 ```
 
+`timestamp` 为毫秒时间戳（`X-Timestamp`），`event` 来自 `X-Event`（缺省时该段省略），`data` 为回调 body，`sortedJSON` 与请求签名的 `business` 序列化规则一致（key 递归排序）。
+
+`X-Event` 取值：授权回调走 `authorizeUrl` 的 `callback` 时**不发送** `X-Event`（`event` 为 `null`）；走应用默认 `callbackUrl` 时为 `authorization.created`；业务回调为 `transaction.completed` / `transaction.failed`。验签前先判断 `X-Event` 是否存在，再选择对应拼接方式。
+
+### 在 Spring MVC 中使用 `onCallback`
+
+```java
+import io.github.cregiscdk.openplatform.CregisClient;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+public class CallbackController {
+
+    private final CregisClient client;
+
+    public CallbackController(CregisClient client) {
+        this.client = client;
+    }
+
+    @PostMapping("/cregis/callback")
+    public void callback(@RequestBody Map<String, Object> body,
+                         HttpServletRequest request) {
+        client.onCallback(request, body, (data, event) -> {
+            // 验签通过后才执行；event 为 X-Event，缺失时为 null
+            if ("transaction.completed".equals(event)) {
+                // 处理交易完成回调；data 为回调 body
+            }
+            System.out.println("event=" + event + ", data=" + data);
+        });
+    }
+}
+```
+
+`onCallback(request, data, handler)` 在调用 `handler` 之前依次校验：
+
+1. `X-App-Id` 与配置的 `appId` 一致；
+2. `X-Timestamp` 落在 `callbackTimestampToleranceMs`（默认 5 分钟）窗口内；设为 `0` 关闭时间窗校验；
+3. `X-Signature`（允许带 `sha256=` 前缀）与本 SDK 计算的 HMAC-SHA256 一致（常量时间比较）。
+
+`X-App-Id` / `X-Timestamp` / `X-Signature` 缺失或任一校验失败时抛出 `CregisSdkException`（错误码 `WEBHOOK_VERIFY_FAILED`）。`data` 必须保持原样，调用前不要修改字段，否则验签失败。
+
+### 手工验签
+
+不依赖 Servlet 时，可直接使用 `client.callback()`：
+
+```java
+boolean ok = client.callback().verifySignature(
+        appSecret, appId, event, timestamp, signature, data);
+```
+
+| 方法 | 说明 |
+|---|---|
+| `boolean verifySignature(appSecret, appId, event, timestamp, signature, data)` | 常量时间比较 HMAC-SHA256 签名 |
+| `String buildSignature(appSecret, appId, event, timestamp, data)` | 计算签名字符串（十六进制，无 `sha256=` 前缀） |
+
 ---
 
 ## 错误处理
 
-业务码非成功时抛出 `CregisSdkException`，异常同时携带 SDK 分类、原始业务码、custody 常量与中文含义。
+业务码非成功时抛出 `CregisSdkException`（`RuntimeException` 子类），同时携带 SDK 分类、原始业务码、custody 常量与含义。
 
 ```java
 try {
     client.treasury().listUnitAccount(authorizationId, 80L);
 } catch (CregisSdkException e) {
-    e.getErrorCode();             // SdkErrorCode（分类）
-    e.getServerErrorCode();       // 400103  ← 原始业务码
+    e.getErrorCode();             // SdkErrorCode（SDK 分类）
+    e.getServerErrorCode();       // 400103 ← 原始业务码
     e.getCustodyError();          // CustodyErrorCodes.THIRD_PARTY_RESOURCE_KEY_NOT_EXISTS
     e.getCustodyErrorName();      // "THIRD_PARTY_RESOURCE_KEY_NOT_EXISTS"
     e.getCustodyErrorMeaning();   // English meaning
@@ -286,13 +514,30 @@ try {
     e.isRetryable();              // custody 标记优先，否则按 HTTP 状态 / 错误码
     e.getRequestId();             // traceId
     e.getHttpStatusCode();
+    e.getMessage();               // 含业务码与含义的错误信息
+}
+```
+
+按分类重试的示例：
+
+```java
+try {
+    client.treasury().listUnitAccount(authorizationId, 80L);
+} catch (CregisSdkException e) {
+    if (e.isRetryable()) {
+        // 退避后重试（如 42901 限流、5xx 网关错误、HTTP 超时）
+    } else if (e.getErrorCode() == SdkErrorCode.API_UNAUTHORIZED) {
+        // 重新走 OAuth 获取 authorizationId
+    } else {
+        // 业务错误：按 getServerErrorCode() / getCustodyError() 处理
+    }
 }
 ```
 
 ### 错误码 → SDK 分类
 
 | 业务码来源 | `serverErrorCode` | `errorCode`（`SdkErrorCode`） | `isRetryable()` |
-|------------|-------------------|-------------------------------|-----------------|
+|---|---|---|---|
 | 网关 | `40001` / `40002` | `API_VALIDATION_ERROR` | 否 |
 | 网关 | `40101`–`40107` / `40301` / `40401` | `API_UNAUTHORIZED` | 否 |
 | 网关 | `42901` | `API_RATE_LIMITED` | 是 |
@@ -306,9 +551,10 @@ try {
 
 ### 辅助 API
 
-| 方法 | 说明 | 返回字段要点 | 可能业务码 |
-|------|------|------|------|
+| 方法 | 说明 |
+|---|---|
 | `CustodyErrorCodes.fromCode(int)` | 业务码 → 枚举，未登记返回 `null` |
+| `CustodyErrorCodes#getCode()` | 数字业务码 |
 | `CustodyErrorCodes#getCategory()` | `VALIDATION` / `AUTH` / `STATE` / `CAPACITY` / `INFRA` |
 | `CustodyErrorCodes#isRetryable()` | 该业务码是否可重试 |
 | `CustodyErrorCodes#getMeaning()` | 英文含义（javadoc 保留中文触发条件） |
@@ -317,7 +563,7 @@ try {
 
 ### Custody 业务码总表（35 个）
 
-来源：[`docs/third-party-api-error-codes.md`](../docs/third-party-api-error-codes.md)。分类与「可重试」为 SDK 侧约定。
+分类与「可重试」为 SDK 侧约定，与 `CustodyErrorCodes` 枚举一一对应（枚举由开放平台错误码文档生成）。
 
 | `code` | 常量 | 分类 | 可重试 | 含义 / 触发条件 |
 |--------|------|------|--------|----------------|
@@ -357,33 +603,26 @@ try {
 | `400440` | `ADDRESS_BALANCE_NOT_ENOUGH` | CAPACITY | 否 | 出金来源地址为空；或地址可用额（扣除隔离资金与其他在途出金）不足以覆盖本单 |
 | `400441` | `ADDRESS_BALANCE_CHECK_FAILED` | INFRA | 是 | 出金地址锁获取失败、被其他请求持有，或 Redis 不可用（fail-closed） |
 
-## 环境
+---
 
-| 环境 | baseUrl |
-|------|---------|
+## 环境地址
+
+| 环境 | `baseUrl` |
+|---|---|
 | 本地 | `http://127.0.0.1:1000` |
 | SIT | `https://custody-sit.cregis.ae/openplatform` |
 | 生产 | `https://custody.cregis.ae/openplatform` |
 
 ---
 
-## 发布
-
-发布到 Maven Central 通过仓库脚本完成（需要本地 GPG 私钥与 Central Token）：
-
-```bash
-./release.sh 1.2.7          # 上传到 Central Portal 并停在 Validated 状态，人工确认后点 Publish
-./release.sh 1.2.7 --auto   # 上传后自动发布
-```
-
-CI 发布：GitHub Actions → **Release Java SDK** → 输入版本号（需先配置仓库 Secrets，见 `RELEASE.md`）。
-
 ## 版本与变更
 
 ### 2.0.0
 
-- **组织与坐标迁移（破坏性变更）**：GitHub 组织 `cregis-kit` → `cregis-cdk`；Maven 坐标 `io.github.cregis-kit:*` → `io.github.cregis-cdk:*`；Java 包名 `io.github.cregiskit.openplatform.*` → `io.github.cregiscdk.openplatform.*`，升级需同步修改 import 与依赖坐标。
-- `MerchantService.registerMerchant` 新增可选 `authorizationId` 重载（`registerMerchant(request, authorizationId)` / `registerMerchantAsync`）：传入时按 Resource 签名，用于把客户企业金库托管到其已开通的 DEDICATED 企业 TEE 环境。
+- **组织与坐标迁移（破坏性变更）**：GitHub 组织 `cregis-kit` → `cregis-cdk`；Maven 坐标 `io.github.cregis-kit:*` → `io.github.cregis-cdk:*`（`openplatform-parent` / `openplatform-sdk` / `openplatform-http-netty` / `openplatform-spring-boot-starter`）；Java 包名 `io.github.cregiskit.openplatform.*` → `io.github.cregiscdk.openplatform.*`，升级需同步修改 import 与依赖坐标。
+- `MerchantService.registerMerchant` 新增可选 `authorizationId` 重载（`registerMerchant(request, authorizationId)` / 对应 `registerMerchantAsync`）：传入时按 Resource 签名，用于把客户企业金库托管到其已开通的 DEDICATED 企业 TEE 环境。
+- JDK 基线 21；依赖升级 Spring Boot 4.0.11、Netty 4.2.22（修复 SCA 漏洞）。
+- `SdkInfo.SDK_VERSION` 同步为 `2.0.0`。
 
 ### 1.2.9
 
@@ -408,11 +647,11 @@ CI 发布：GitHub Actions → **Release Java SDK** → 输入版本号（需先
 
 **错误码**
 
-- 新增 `CustodyErrorCodes` 枚举（35 个业务码，含 `getCategory()` / `isRetryable()` / `getMeaning()`（英文）/ `fromCode(int)`），由 `docs/scripts/generate-error-codes.mjs` 生成。
+- 新增 `CustodyErrorCodes` 枚举（35 个业务码，含 `getCategory()` / `isRetryable()` / `getMeaning()`（英文）/ `fromCode(int)`）。
 - `SdkErrorCode` 新增 `API_UNAUTHORIZED` / `API_VALIDATION_ERROR` / `API_RATE_LIMITED` / `API_SERVER_ERROR` / `CUSTODY_VALIDATION_ERROR` / `CUSTODY_STATE_ERROR` / `CUSTODY_RESOURCE_NOT_EXISTS` / `CUSTODY_INSUFFICIENT_FUNDS` / `CUSTODY_BUSINESS_ERROR` 与 `fromServerCode(int)`；`VALIDATION_ERROR` / `TOKEN_EXPIRED` 标为 `@Deprecated`。
 - `CregisSdkException` 新增 `getCustodyError()` / `getCustodyErrorName()` / `getCustodyErrorMeaning()` / `getCustodyErrorRetryable()` / `isRetryable()`；业务码确实按类别映射（此前全部落到 `API_ERROR`）。
 
-对齐 2026-10 上游 API（`docs/custody-openplatform-api.yaml`）：
+对齐 2026-10 上游 API：
 
 - **地址查询**：`UnitAddressResponse` 补齐 `ProjectUnitAccountAddress` 全部字段（`id`、`ecode`、`vaultCode`、`projectId`、`vaultAccountId`、`series`、`alias`、`isSmart`、`isContract`、`status`、`available`、`holdAmount`、`holdFrozen`、`riskLevel`、`riskScore`、`riskCheckTime`、`expireTime`、`userId`、`lastUsedTime`、`coolingEndTime`、`createTime`、`updateTime`）。
 - **创建地址**：`createUnitAddress` / `createUnitAddressByAccount` 由 `void` / `List<UnitAddressResponse>` 改为返回 `AccountAddressResponse[]` / `List<AccountAddressResponse>`（上游 `AccountAddressVO`）。
@@ -462,3 +701,33 @@ CI 发布：GitHub Actions → **Release Java SDK** → 输入版本号（需先
 ### 1.0.0
 
 首个发布版本。
+
+### 发布
+
+发布到 Maven Central（需要本地 GPG 私钥与 Central Portal Token，步骤见 [RELEASE.md](RELEASE.md)）：
+
+```bash
+./release.sh <version>            # 上传并停在 Validated，人工确认后点 Publish
+./release.sh <version> --auto     # 上传后自动发布
+./release.sh --dry-run <version>  # 仅本地构建、测试、签名，不上传
+```
+
+CI 发布：GitHub Actions → **Java SDK CI** → 推送 `java-sdk-v<version>` tag，或手动 `Run workflow` 填入 `release_version`（仓库 Secrets 见 `RELEASE.md`）。工作流会同步版本、签名并自动发布。
+
+---
+
+## 相关链接
+
+- 官网：<https://cregis-cdk.github.io>
+- GitHub 组织：<https://github.com/cregis-cdk>
+- 仓库：<https://github.com/cregis-cdk/openplatform-java>
+- SDK 文档页：[`docs/index.html`](docs/index.html)
+- 地址查询对接指南：[`docs/unit-address-query.md`](docs/unit-address-query.md)
+- 发布指南：[`RELEASE.md`](RELEASE.md)
+- Maven Central：<https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>
+
+---
+
+## License
+
+Apache License 2.0 — <https://www.apache.org/licenses/LICENSE-2.0>
