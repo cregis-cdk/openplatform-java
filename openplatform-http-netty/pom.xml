@@ -27,5 +27,33 @@
             <artifactId>netty-all</artifactId>
             <scope>provided</scope>
         </dependency>
+
+        <!-- netty-all 只是聚合 pom（jar 不含类）；Spring Boot 4 BOM 把传递依赖
+             的部分模块解析为 runtime，编译期拿不到类，这里显式声明用到的模块。 -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-transport</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-handler</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-codec-http</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-common</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-buffer</artifactId>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 </project>
