@@ -23,7 +23,7 @@
 
 Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元（Treasury Unit）、地址、币种 / 资金控制 / 白名单、出金 / 归集、任务审批、商户与企业用户、Board（护卫队）、交易记录、回调验签** 全部业务接口。
 
-**当前版本：2.0.0**
+**当前版本：2.0.1**
 
 **特性要点**
 
@@ -85,14 +85,14 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-sdk</artifactId>
-    <version>2.0.0</version>
+    <version>2.0.1</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```groovy
-implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.0'
+implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.1'
 ```
 
 Maven Central 页面：<https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>。
@@ -239,7 +239,7 @@ CregisClient nettyClient = new CregisClient(config, new NettyHttpClientAdapter(1
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-spring-boot-starter</artifactId>
-    <version>2.0.0</version>
+    <version>2.0.1</version>
 </dependency>
 ```
 
@@ -616,6 +616,10 @@ try {
 ---
 
 ## 版本与变更
+
+### 2.0.1
+
+- 依赖安全升级：Spring Boot 4.0.11、Netty 4.2.22.Final（修复已知高危漏洞）；`SdkInfo.SDK_VERSION` 同步为 `2.0.1`；README 全面优化（统一结构/补全可运行示例/对齐最新接口）。
 
 ### 2.0.0
 
