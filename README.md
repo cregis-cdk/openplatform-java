@@ -156,7 +156,7 @@ AuthorizationResponse auth = client.oauth().getAuthorizationUrl(
                 .build());
 String authorizeUrl = auth.getAuthorizeUrl();
 
-// 2. 前端打开 authorizeUrl 完成授权；授权页通过 postMessage 返回 authorizationId（即 authorizeId），
+// 2. 前端打开 authorizeUrl 完成授权；授权页通过 postMessage 返回 authorizationId（即 authorizationId），
 //    由你的后端保存，后续业务接口作为 authorizationId 传入（Resource 签名）。
 String authorizationId = "authorize-id-from-auth-page";
 
@@ -273,7 +273,7 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 - `timestamp` 为 Unix **秒**；`nonce` 为 32 位随机字母数字串；签名结果为 32 位小写十六进制 MD5。
 - `basic` 字段：`appId`、`timestamp`、`nonce`、`signature`；Resource 签名额外携带 `authorizationId`。
 - `business` 序列化时递归排序对象 key，**数组元素顺序保留、数组内对象 key 排序**，值为 `null` 的字段剔除。
-- Resource 签名中的 `authorizationId` 即授权页返回的 `authorizeId`（由 Custody 内部调用网关 `oauth/verify` 生成，开发者无需调用该接口）。
+- Resource 签名中的 `authorizationId` 即授权页返回的 `authorizationId`（由 Custody 内部调用网关 `oauth/verify` 生成，开发者无需调用该接口）。
 - 请求附带 `User-Agent: io.github.cregis-cdk:openplatform-sdk/<version> (java)` 与 `X-SDK-Name` / `X-SDK-Version` / `X-SDK-Language` 头，供网关在 API 日志中记录 SDK 身份。
 
 ---
@@ -294,7 +294,7 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 
 标准权限范围（`GET /api/thirdparty/oauth/scopes` 返回同一清单）：`treasury:read`、`transaction:read`、`treasury:create`、`payout:create`、`treasury:config`、`merchant:register`、`org:manage`。不传 `permissions` 时授权页默认按 `['read']` 展示。
 
-> 前端打开 `authorizeUrl` 完成授权后，授权页通过 postMessage 返回 `authorizationId`（即 `authorizeId`），Web SDK 暴露为 `{ status, authorizeId }`；该值由你后端保存，直接作为后续业务请求的 `authorizationId`。
+> 前端打开 `authorizeUrl` 完成授权后，授权页通过 postMessage 返回 `authorizationId`，Web SDK 暴露为 `{ status, authorizationId }`；该值由你后端保存，直接作为后续业务请求的 `authorizationId`。
 > `POST /api/thirdparty/oauth/verify` 由 Custody 在用户授权成功后内部调用，**不是开发者接口**，SDK 不提供对应方法。
 
 ### 商户注册
@@ -308,7 +308,7 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 
 `MerchantRegisterRequest`：必填 `legalName`、`appId`；可选 `alias`、`email`、`dbaName`、`jurisdiction`、`registrationNumber`、`dateOfIncorporation`、`taxId`、`entityType`、`networks`、`owner`。
 
-`MerchantRegisterResponse.authorizedId`：网关在**首次注册成功**时返回的授权记录 ID（等同 `authorizeId`），可直接作为后续请求的 `basic.authorizationId`；`alreadyExists=true` 时不返回。`resourceAccessKey` 为上游字段，经网关响应时会被剥离。
+`MerchantRegisterResponse.authorizedId`：网关在**首次注册成功**时返回的授权记录 ID（即 `authorizationId`），可直接作为后续请求的 `basic.authorizationId`；`alreadyExists=true` 时不返回。`resourceAccessKey` 为上游字段，经网关响应时会被剥离。
 
 **可选 `authorizationId` 的用途**：`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应的 `registerMerchantAsync` 重载）传入 `authorizationId` 时改为 Resource 签名，并在 `basic.authorizationId` 中携带，网关校验授权记录后解析 `resourceKey` 并作为 `business.belongToResourceKey` 转发。典型场景：把客户企业金库托管到该企业已开通的 **DEDICATED 企业 TEE** 环境时，只需传该企业对应的 `authorizationId`；`envMode` / `hostEcode` 等字段会被网关剥离，**无需也不能**自行指定。
 
@@ -673,7 +673,7 @@ try {
 
 ### 1.2.4
 
-- **`MerchantRegisterResponse` 新增 `authorizedId` 字段**：网关在首次注册成功后返回授权记录 ID（等同于 `authorizeId`），可直接作为后续请求的 `basic.authorizationId`。`resourceAccessKey` 为上游字段，经网关调用时会被剥离。
+- **`MerchantRegisterResponse` 新增 `authorizedId` 字段**：网关在首次注册成功后返回授权记录 ID（即 `authorizationId`），可直接作为后续请求的 `basic.authorizationId`。`resourceAccessKey` 为上游字段，经网关调用时会被剥离。
 
 ### 1.2.3
 
@@ -687,7 +687,7 @@ try {
 
 ### 1.2.1
 
-- 移除 `verifyOAuthToken` / `verifyOAuthTokenAsync`：`oauth/verify` 是 Custody 后台回调网关的内部接口，不属于开发者 SDK 能力。授权页 / Web SDK 返回的 `authorizeId` 可直接作为 `authorizationId` 使用。
+- 移除 `verifyOAuthToken` / `verifyOAuthTokenAsync`：`oauth/verify` 是 Custody 后台回调网关的内部接口，不属于开发者 SDK 能力。授权页 / Web SDK 返回的 `authorizationId` 可直接作为 `authorizationId` 使用。
 - `getAuthorizationUrl` 的 `token` 字段改为必填。
 
 ### 1.2.0

@@ -14,7 +14,7 @@ public class MerchantRegisterResponse {
     private String ecode;
     private String vaultCode;
     /**
-     * Gateway-side authorization record id (same value as {@code authorizeId}),
+     * Gateway-side authorization record id (same value as {@code authorizationId}),
      * usable directly as {@code basic.authorizationId} for subsequent resource
      * calls. Present only on first registration; absent when {@code alreadyExists}
      * is true.
