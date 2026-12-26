@@ -59,17 +59,18 @@ CregisClient client = new CregisClient(config);</code></pre>
 
     <h2>接入模式与金库环境</h2>
     <p>
-      开放平台支持三种接入模式。<strong>金库运行环境（<code>SHARED</code> 共享环境 / <code>DEDICATED</code> 独立环境）由「在 Custody 侧拥有企业身份」的一方决定</strong>：
-      目标企业在 Custody 有企业身份时使用目标企业的环境；开发者自己有企业身份时使用开发者企业的环境。
+      开放平台支持三种接入模式。<strong>金库运行环境（TEE）随创建方式与授权主体确定</strong>：通过 Custody 平台直接创建的企业是
+      <code>DEDICATED</code> 企业，拥有独立 TEE 环境；通过三方平台接口（<code>merchant/register</code>）创建的企业都是
+      <code>SHARED</code> 共享 TEE 类型。
     </p>
     <div class="grid">
       <div class="card"><h3>模式 1 · 目标企业授权开发者代操作</h3><p>开发者无 Custody 企业身份；目标企业完成授权页授权，开发者用 <code>authorizationId</code> 代目标企业操作。金库环境由<strong>目标企业</strong>决定。</p></div>
-      <div class="card"><h3>模式 2 · 自有企业建财务单元</h3><p>开发者有 Custody 企业身份并授权自己的应用，创建财务单元直接给目标客户使用。金库环境由<strong>开发者企业</strong>决定。</p></div>
-      <div class="card"><h3>模式 3 · 代目标客户创建企业</h3><p>宿主企业先完成授权，再调用 <code>registerMerchant</code> 代建客户企业、金库与项目。金库环境由<strong>宿主企业的授权</strong>决定。</p></div>
+      <div class="card"><h3>模式 2 · 自有企业建财务单元</h3><p>开发者有 Custody 企业身份并授权自己的应用，创建财务单元直接给目标客户使用。金库环境由<strong>开发者企业</strong>决定（DEDICATED 企业使用独立 TEE）。</p></div>
+      <div class="card"><h3>模式 3 · 代目标客户创建企业</h3><p>宿主企业先完成授权，再调用 <code>registerMerchant</code> 代建客户企业、金库与项目。代建企业为 SHARED 共享 TEE 类型，共享范围由<strong>宿主企业授权</strong>决定。</p></div>
     </div>
     <ul>
-      <li><code>SHARED</code>：金库落在平台公共共享池；<code>DEDICATED</code>：金库落在独立 TEE 节点（平台按三方平台预置）。</li>
-      <li>同一三方平台下代建的客户企业复用宿主的独立节点，业务上仍各自独立（<code>ecode</code> / <code>project</code> / <code>vaultCode</code>）。</li>
+      <li><strong>公共安全域</strong>：没有独立的 DEDICATED 企业提供 TEE 环境时，代建企业共享平台公共 TEE 安全环境。</li>
+      <li><strong>私有安全域</strong>：业务服务商（开发者）在 Custody 注册了 DEDICATED 企业时，其为商户代建的企业共享该独立 TEE（私有安全域）。</li>
       <li>模式 3 的 <code>belongToResourceKey</code> 由网关按授权记录 / 应用绑定自动注入，调用方<strong>不能自行指定</strong> <code>envMode</code> / <code>hostEcode</code>（网关会剥离这两个字段）。</li>
     </ul>
     <p>本 SDK 对应方法：授权 <code>client.oauth().getAuthorizationUrl(...)</code>；模式 3 代建企业 <code>client.merchant().registerMerchant(request, authorizationId)</code>。</p>
