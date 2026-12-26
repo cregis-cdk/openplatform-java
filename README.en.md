@@ -310,6 +310,8 @@ Async versions are uniformly the method name + `Async`, returning `CompletableFu
 
 ### OAuth
 
+> The authorization page language is carried by the returned `authorizeUrl`: the gateway writes a `language` parameter based on the request language (`Accept-Language`, `zh` / `en`), and the authorization page follows it automatically — no extra parameter is needed.
+
 | Method | Description | Key response fields | Possible business codes |
 |---|---|---|---|
 | `AuthorizationResponse getAuthorizationUrl(GetAuthorizationUrlRequest)` | Get the authorization URL, `POST /api/thirdparty/oauth/authorizeUrl` | `authorizeUrl` / `expiresIn` | — |

@@ -310,6 +310,8 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 
 ### OAuth
 
+> 授权页语言由返回的 `authorizeUrl` 携带：网关按 `oauth/authorizeUrl` 请求头中的语言（`Accept-Language`，支持 `zh` / `en`）在授权地址上写入 `language` 参数，授权页自动按该语言展示与调用接口，无需额外传参。
+
 | 方法 | 说明 | 返回字段要点 | 可能业务码 |
 |---|---|---|---|
 | `AuthorizationResponse getAuthorizationUrl(GetAuthorizationUrlRequest)` | 获取授权 URL，`POST /api/thirdparty/oauth/authorizeUrl` | `authorizeUrl` / `expiresIn` | — |
