@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cregis Custody OpenPlatform · Java SDK</title>
+  <link rel="alternate" hreflang="zh-CN" href="index.html" />
+  <link rel="alternate" hreflang="en" href="index.en.html" />
+  <style>
+    :root { --fg:#1a1f2b; --muted:#5b6474; --bg:#0f1420; --card:#151c2c; --line:#26304a; --accent:#4f8cff; --accent2:#7dd3fc; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+           color:#e6edf7; background: radial-gradient(1200px 600px at 20% -10%, #1c2a49 0%, var(--bg) 55%) fixed; line-height:1.6; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 56px 24px 80px; }
+    h1 { font-size: 2.2rem; margin: 0 0 8px; letter-spacing:-.02em; }
+    .sub { color: var(--accent2); font-size: 1.05rem; margin-bottom: 8px; }
+    .lang { color: var(--muted); font-size: .86rem; margin-bottom: 28px; }
+    .badge { display:inline-block; padding:2px 10px; border:1px solid var(--line); border-radius:999px; font-size:.78rem; color:var(--muted); margin-left:8px; vertical-align:middle; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:16px; margin: 28px 0; }
+    .card { background: var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+    .card h3 { margin:0 0 6px; font-size:1.02rem; }
+    .card p { margin:0; color:var(--muted); font-size:.92rem; }
+    h2 { font-size:1.25rem; margin:36px 0 12px; border-left:3px solid var(--accent); padding-left:10px; }
+    pre { background:#0b1120; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto; font-size:.88rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    a { color: var(--accent); text-decoration:none; }
+    a:hover { text-decoration: underline; }
+    ul { padding-left: 1.2em; }
+    li { margin: 4px 0; }
+    .links { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; }
+    footer { margin-top:48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cregis Custody OpenPlatform <span class="badge">Java SDK</span></h1>
+    <div class="sub">Bank-grade crypto custody open platform · Official Java SDK integration page</div>
+    <div class="lang"><a href="index.html">简体中文</a> · <strong>English</strong></div>
+
+    <div class="grid">
+      <div class="card"><h3>🔐 OAuth authorization</h3><p>Get authorization URLs and authorization records, and collaborate with the custody platform securely.</p></div>
+      <div class="card"><h3>🏦 Treasury units / addresses</h3><p>Create and list treasury units, query available addresses by account and on-chain balances.</p></div>
+      <div class="card"><h3>💸 Payouts / pooling / approvals</h3><p>Payouts, pooling, approval submission and task queries.</p></div>
+      <div class="card"><h3>🧩 Callback verification</h3><p>HMAC-SHA256 callback signature verification against tampering.</p></div>
+    </div>
+
+    <h2>Install</h2>
+    <pre><code>&lt;!-- Maven --&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;io.github.cregis-cdk&lt;/groupId&gt;
+  &lt;artifactId&gt;openplatform-sdk&lt;/artifactId&gt;
+  &lt;version&gt;2.0.1&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+
+    <h2>Quick Start</h2>
+    <pre><code>SdkConfig config = SdkConfig.builder()
+        .appId("your-app-id")
+        .appSecret("your-app-secret")
+        .baseUrl("https://custody-sit.cregis.ae/openplatform")
+        .build();
+
+CregisClient client = new CregisClient(config);</code></pre>
+
+    <h2>Access modes &amp; vault environment</h2>
+    <p>
+      The open platform supports three access modes. <strong>The vault runtime environment (TEE) depends on how the enterprise is created and who authorizes it</strong>:
+      enterprises created directly on the Custody platform are <code>DEDICATED</code> and own a dedicated TEE environment; enterprises created via
+      third-party APIs (<code>merchant/register</code>) are all <code>SHARED</code> shared TEE.
+    </p>
+    <div class="grid">
+      <div class="card"><h3>Mode 1 · Target enterprise authorizes your app</h3><p>The developer has no Custody enterprise identity; the target enterprise approves the authorization page and the developer acts on its behalf with <code>authorizationId</code>. The vault environment is decided by the <strong>target enterprise</strong>.</p></div>
+      <div class="card"><h3>Mode 2 · Your own enterprise creates treasury units</h3><p>The developer holds a Custody enterprise identity and authorizes its own app, then creates treasury units for customers. The vault environment is decided by the <strong>developer enterprise</strong> (DEDICATED enterprises use their own TEE).</p></div>
+      <div class="card"><h3>Mode 3 · Onboard customer enterprises</h3><p>After the host enterprise authorizes the app, call <code>registerMerchant</code> to create the customer enterprise, vault and project. Hosted enterprises are <code>SHARED</code> shared TEE; their sharing scope follows the <strong>host enterprise authorization</strong>.</p></div>
+    </div>
+    <ul>
+      <li><strong>Public security domain</strong>: when no dedicated DEDICATED enterprise provides a TEE environment, hosted enterprises share the platform's public TEE security environment.</li>
+      <li><strong>Private security domain</strong>: when the service provider (developer) has registered a DEDICATED enterprise in Custody, the enterprises it hosts for merchants share that dedicated TEE (private security domain).</li>
+      <li>For mode 3, <code>belongToResourceKey</code> is injected by the gateway from the authorization record / app binding; callers <strong>cannot set</strong> <code>envMode</code> / <code>hostEcode</code> (the gateway strips both fields).</li>
+    </ul>
+    <p>SDK methods: authorization <code>client.oauth().getAuthorizationUrl(...)</code>; mode 3 enterprise onboarding <code>client.merchant().registerMerchant(request, authorizationId)</code>.</p>
+
+    <h2>Documentation</h2>
+    <ul>
+      <li><a href="https://github.com/cregis-cdk/openplatform-java#readme">README (API Reference / Auth &amp; Signing / Error Handling)</a> · <a href="https://github.com/cregis-cdk/openplatform-java/blob/main/README.en.md">English README</a></li>
+      <li><a href="unit-address-query.html">Address query (by account ID, incl. on-chain balances) guide</a></li>
+      <li><a href="https://github.com/cregis-cdk/openplatform-java/blob/main/RELEASE.md">Release guide (Maven Central)</a></li>
+    </ul>
+
+    <h2>Links</h2>
+    <div class="links">
+      <a href="https://github.com/cregis-cdk/openplatform-java">GitHub repository</a>
+      <a href="https://jitpack.io/#cregis-cdk/openplatform-java">JitPack build</a>
+      <a href="https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk">Maven Central</a>
+    </div>
+
+    <footer>
+      Cregis Custody OpenPlatform Java SDK · Documents are updated with each repository release; the GitHub repository is authoritative.
+    </footer>
+  </div>
+</body>
+</html>

@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cregis Custody OpenPlatform · Java SDK</title>
+  <link rel="alternate" hreflang="zh-CN" href="index.html" />
+  <link rel="alternate" hreflang="en" href="index.en.html" />
   <style>
     :root { --fg:#1a1f2b; --muted:#5b6474; --bg:#0f1420; --card:#151c2c; --line:#26304a; --accent:#4f8cff; --accent2:#7dd3fc; }
     * { box-sizing: border-box; }
@@ -11,7 +13,8 @@
            color:#e6edf7; background: radial-gradient(1200px 600px at 20% -10%, #1c2a49 0%, var(--bg) 55%) fixed; line-height:1.6; }
     .wrap { max-width: 900px; margin: 0 auto; padding: 56px 24px 80px; }
     h1 { font-size: 2.2rem; margin: 0 0 8px; letter-spacing:-.02em; }
-    .sub { color: var(--accent2); font-size: 1.05rem; margin-bottom: 32px; }
+    .sub { color: var(--accent2); font-size: 1.05rem; margin-bottom: 8px; }
+    .lang { color: var(--muted); font-size: .86rem; margin-bottom: 28px; }
     .badge { display:inline-block; padding:2px 10px; border:1px solid var(--line); border-radius:999px; font-size:.78rem; color:var(--muted); margin-left:8px; vertical-align:middle; }
     .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:16px; margin: 28px 0; }
     .card { background: var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
@@ -32,6 +35,7 @@
   <div class="wrap">
     <h1>Cregis Custody OpenPlatform <span class="badge">Java SDK</span></h1>
     <div class="sub">银行级加密资产托管开放平台 · Java SDK 官方对接主页</div>
+    <div class="lang"><strong>简体中文</strong> · <a href="index.en.html">English</a></div>
 
     <div class="grid">
       <div class="card"><h3>🔐 OAuth 授权</h3><p>获取授权地址、授权记录，与托管平台安全协作。</p></div>
@@ -77,7 +81,7 @@ CregisClient client = new CregisClient(config);</code></pre>
 
     <h2>文档</h2>
     <ul>
-      <li><a href="https://github.com/cregis-cdk/openplatform-java#readme">README（API Reference / 认证与签名 / 错误处理）</a></li>
+      <li><a href="https://github.com/cregis-cdk/openplatform-java#readme">README（API Reference / 认证与签名 / 错误处理）</a> · <a href="https://github.com/cregis-cdk/openplatform-java/blob/main/README.en.md">English README</a></li>
       <li><a href="unit-address-query.html">地址查询（按账户 ID，含链上余额）对接指南</a></li>
       <li><a href="https://github.com/cregis-cdk/openplatform-java/blob/main/RELEASE.md">发布指南（Maven Central）</a></li>
     </ul>
