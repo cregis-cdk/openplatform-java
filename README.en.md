@@ -55,7 +55,7 @@ The Open Platform supports three access modes. **The vault runtime environment (
 - Enterprises created through the **third-party platform API** (`merchant/register`) are all of the **SHARED shared TEE type**, with two sharing modes:
   - **Public security domain**: when no independent DEDICATED enterprise provides a TEE environment, the enterprise shares the platform's public TEE security environment.
   - **Private security domain**: when the business service provider (developer) has registered a DEDICATED enterprise in Custody, the enterprises it provisions for merchants share that independent TEE (private security domain).
-- For mode 3, `belongToResourceKey` is automatically injected by the gateway based on the authorization record / app binding; the caller **cannot specify `envMode` / `hostEcode` itself** (the gateway strips these two fields).
+- In mode 3, the environment of hosted enterprises is determined automatically by the host enterprise authorization — no environment parameters are needed.
 - Corresponding SDK methods: authorization `client.oauth().getAuthorizationUrl(...)`; mode 3 enterprise provisioning `client.merchant().registerMerchant(request, authorizationId)`.
 
 ---
@@ -334,7 +334,7 @@ Standard permission scopes (`GET /api/thirdparty/oauth/scopes` returns the same 
 
 `MerchantRegisterResponse.authorizedId`: the authorization record ID returned by the gateway on **first successful registration** (that is, `authorizationId`), which can be used directly as `basic.authorizationId` for subsequent requests; it is not returned when `alreadyExists=true`. `resourceAccessKey` is an upstream field and is stripped by the gateway when responding.
 
-**Purpose of the optional `authorizationId`**: `registerMerchant(request)` uses the Basic signature; `registerMerchant(request, authorizationId)` (and its corresponding `registerMerchantAsync` overload) switches to the Resource signature when `authorizationId` is passed, carrying it in `basic.authorizationId`; the gateway validates the authorization record, resolves `resourceKey`, and forwards it as `business.belongToResourceKey`. Typical scenario: to host a customer enterprise's vault in that enterprise's activated **DEDICATED enterprise TEE** environment, you only need to pass the `authorizationId` corresponding to that enterprise; fields such as `envMode` / `hostEcode` are stripped by the gateway, so you **do not need to and cannot** specify them yourself.
+**Purpose of the optional `authorizationId`**: `registerMerchant(request)` uses the Basic signature; `registerMerchant(request, authorizationId)` (and its corresponding `registerMerchantAsync` overload) switches to the Resource signature when `authorizationId` is passed, carrying it in `basic.authorizationId`; the gateway validates the authorization record and determines the ownership accordingly. Typical scenario: to host a customer enterprise's vault in that enterprise's activated **DEDICATED enterprise TEE** environment, you only need to pass the `authorizationId` corresponding to that enterprise.
 
 ### Users
 

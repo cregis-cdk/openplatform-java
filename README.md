@@ -55,7 +55,7 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 - 通过**三方平台接口**（`merchant/register`）创建的企业都是 **SHARED 共享 TEE 类型**，分两种共享模式：
   - **公共安全域**：没有独立的 DEDICATED 企业提供 TEE 环境时，企业共享平台公共 TEE 安全环境。
   - **私有安全域**：业务服务商（开发者）在 Custody 注册了 DEDICATED 企业时，其为商户代建的企业共享该独立 TEE（私有安全域）。
-- 模式 3 的 `belongToResourceKey` 由网关按授权记录 / 应用绑定自动注入，调用方**不能自行指定 `envMode` / `hostEcode`**（网关会剥离这两个字段）。
+- 模式 3 代建企业的环境归属由宿主企业授权自动确定，无需自行传入环境参数。
 - 本 SDK 对应方法：授权 `client.oauth().getAuthorizationUrl(...)`；模式 3 代建企业 `client.merchant().registerMerchant(request, authorizationId)`。
 
 ---
@@ -334,7 +334,7 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 
 `MerchantRegisterResponse.authorizedId`：网关在**首次注册成功**时返回的授权记录 ID（即 `authorizationId`），可直接作为后续请求的 `basic.authorizationId`；`alreadyExists=true` 时不返回。`resourceAccessKey` 为上游字段，经网关响应时会被剥离。
 
-**可选 `authorizationId` 的用途**：`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应的 `registerMerchantAsync` 重载）传入 `authorizationId` 时改为 Resource 签名，并在 `basic.authorizationId` 中携带，网关校验授权记录后解析 `resourceKey` 并作为 `business.belongToResourceKey` 转发。典型场景：把客户企业金库托管到该企业已开通的 **DEDICATED 企业 TEE** 环境时，只需传该企业对应的 `authorizationId`；`envMode` / `hostEcode` 等字段会被网关剥离，**无需也不能**自行指定。
+**可选 `authorizationId` 的用途**：`registerMerchant(request)` 使用 Basic 签名；`registerMerchant(request, authorizationId)`（及对应的 `registerMerchantAsync` 重载）传入 `authorizationId` 时改为 Resource 签名，并在 `basic.authorizationId` 中携带，由网关校验授权记录并确定归属。典型场景：把客户企业金库托管到该企业已开通的 **DEDICATED 企业 TEE** 环境时，只需传该企业对应的 `authorizationId`。
 
 ### 用户
 

@@ -75,7 +75,7 @@ CregisClient client = new CregisClient(config);</code></pre>
     <ul>
       <li><strong>Public security domain</strong>: when no dedicated DEDICATED enterprise provides a TEE environment, hosted enterprises share the platform's public TEE security environment.</li>
       <li><strong>Private security domain</strong>: when the service provider (developer) has registered a DEDICATED enterprise in Custody, the enterprises it hosts for merchants share that dedicated TEE (private security domain).</li>
-      <li>For mode 3, <code>belongToResourceKey</code> is injected by the gateway from the authorization record / app binding; callers <strong>cannot set</strong> <code>envMode</code> / <code>hostEcode</code> (the gateway strips both fields).</li>
+      <li>In mode 3, the environment of hosted enterprises is determined automatically by the host enterprise authorization — no environment parameters are needed.</li>
     </ul>
     <p>SDK methods: authorization <code>client.oauth().getAuthorizationUrl(...)</code>; mode 3 enterprise onboarding <code>client.merchant().registerMerchant(request, authorizationId)</code>.</p>
 
