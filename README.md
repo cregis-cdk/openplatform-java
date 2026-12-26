@@ -25,14 +25,14 @@
 
 Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元（Treasury Unit）、地址、币种 / 资金控制 / 白名单、出金 / 归集、任务审批、商户与企业用户、Board（护卫队）、交易记录、回调验签** 全部业务接口。
 
-**当前版本：2.0.1**
+**当前版本：2.0.2**
 
 **特性要点**
 
 - 同步 + 异步：每个接口都提供同步方法与对应的 `...Async` 方法，异步返回 `CompletableFuture<T>`
 - 自动签名：Basic 与 Resource 两种签名由 SDK 计算，无需手工拼签名串
 - 序列化与网关一致：嵌套对象 key 递归排序，数组元素顺序保留、数组内对象排序，`null` 字段剔除
-- 统一入口 `CregisClient`，按领域获取服务：`oauth()`、`treasury()`、`payout()`、`transaction()`、`merchant()`、`user()`、`board()`、`fundControl()`、`whitelist()`、`callback()`
+- 统一入口 `CregisCdkClient`，按领域获取服务：`oauth()`、`treasury()`、`payout()`、`transaction()`、`merchant()`、`user()`、`board()`、`fundControl()`、`whitelist()`、`callback()`
 - 统一错误模型 `CregisSdkException`：保留原始业务码，并提供 `SdkErrorCode` 分类与可重试判断
 - 内置回调验签 `onCallback`（校验 `X-App-Id`、`X-Timestamp` 时间窗、HMAC-SHA256）
 - 默认 OkHttp HTTP 客户端，可选 `openplatform-http-netty`（Netty）；提供 Spring Boot 自动配置
@@ -109,14 +109,14 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-sdk</artifactId>
-    <version>2.0.1</version>
+    <version>2.0.2</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```groovy
-implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.1'
+implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.2'
 ```
 
 Maven Central 页面：<https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>。
@@ -154,7 +154,7 @@ Java 包根为 `io.github.cregiscdk.openplatform`。
 ## 快速开始
 
 ```java
-import io.github.cregiscdk.openplatform.CregisClient;
+import io.github.cregiscdk.openplatform.CregisCdkClient;
 import io.github.cregiscdk.openplatform.core.config.SdkConfig;
 import io.github.cregiscdk.openplatform.dto.model.PayTo;
 import io.github.cregiscdk.openplatform.dto.request.*;
@@ -168,7 +168,7 @@ SdkConfig config = SdkConfig.builder()
         .baseUrl("https://custody-sit.cregis.ae/openplatform")
         .build();
 
-CregisClient client = new CregisClient(config);
+CregisCdkClient client = new CregisCdkClient(config);
 
 // 1. 获取授权地址（Basic 签名）
 AuthorizationResponse auth = client.oauth().getAuthorizationUrl(
@@ -230,7 +230,7 @@ SdkConfig config = SdkConfig.builder()
         .baseUrl("https://custody-sit.cregis.ae/openplatform")
         .build();
 
-CregisClient client = new CregisClient(config);          // 默认 OkHttp
+CregisCdkClient client = new CregisCdkClient(config);          // 默认 OkHttp
 ```
 
 | 字段 | 类型 | 默认 | 说明 |
@@ -246,7 +246,7 @@ CregisClient client = new CregisClient(config);          // 默认 OkHttp
 | `webhookPath` | `String` | `/cregis/callback` | 保留字段（当前客户端未使用） |
 | `callbackTimestampToleranceMs` | `long` | `300000`（5 分钟） | 回调 `X-Timestamp` 允许的最大时钟偏差（毫秒）；设为 `0` 关闭时间窗校验 |
 
-`appId` / `appSecret` / `baseUrl` 任一缺失或为空时，`new CregisClient(config)` 抛出 `IllegalStateException`。
+`appId` / `appSecret` / `baseUrl` 任一缺失或为空时，`new CregisCdkClient(config)` 抛出 `IllegalStateException`。
 
 自定义 HTTP 实现：
 
@@ -254,7 +254,7 @@ CregisClient client = new CregisClient(config);          // 默认 OkHttp
 import io.github.cregiscdk.openplatform.http.netty.NettyHttpClientAdapter;
 
 // Netty 实现（需引入 openplatform-http-netty 与 io.netty:netty-all）
-CregisClient nettyClient = new CregisClient(config, new NettyHttpClientAdapter(10));
+CregisCdkClient nettyClient = new CregisCdkClient(config, new NettyHttpClientAdapter(10));
 ```
 
 ### Spring Boot Starter
@@ -263,7 +263,7 @@ CregisClient nettyClient = new CregisClient(config, new NettyHttpClientAdapter(1
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-spring-boot-starter</artifactId>
-    <version>2.0.1</version>
+    <version>2.0.2</version>
 </dependency>
 ```
 
@@ -281,7 +281,7 @@ cregis:
     max-retries: 3
 ```
 
-自动配置注册 `CregisClient` 与 `HttpClient` bean（均带 `@ConditionalOnMissingBean`）；`http-client-type: netty` 时会注册 `NettyHttpClientAdapter` bean（需自行引入 `openplatform-http-netty` 与 `io.netty:netty-all`）。
+自动配置注册 `CregisCdkClient` 与 `HttpClient` bean（均带 `@ConditionalOnMissingBean`）；`http-client-type: netty` 时会注册 `NettyHttpClientAdapter` bean（需自行引入 `openplatform-http-netty` 与 `io.netty:netty-all`）。
 
 ---
 
@@ -304,7 +304,7 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 
 ## API Reference
 
-所有服务通过 `CregisClient` 获取：`oauth()`、`treasury()`、`payout()`、`transaction()`、`merchant()`、`user()`、`board()`、`fundControl()`、`whitelist()`、`callback()`；回调入口 `onCallback(...)` 直接位于 `CregisClient` 上。
+所有服务通过 `CregisCdkClient` 获取：`oauth()`、`treasury()`、`payout()`、`transaction()`、`merchant()`、`user()`、`board()`、`fundControl()`、`whitelist()`、`callback()`；回调入口 `onCallback(...)` 直接位于 `CregisCdkClient` 上。
 
 异步版本统一为方法名 + `Async`，返回 `CompletableFuture<T>`（下表不重复列出）。
 
@@ -470,7 +470,7 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 ### 在 Spring MVC 中使用 `onCallback`
 
 ```java
-import io.github.cregiscdk.openplatform.CregisClient;
+import io.github.cregiscdk.openplatform.CregisCdkClient;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
@@ -479,9 +479,9 @@ import java.util.Map;
 @RestController
 public class CallbackController {
 
-    private final CregisClient client;
+    private final CregisCdkClient client;
 
-    public CallbackController(CregisClient client) {
+    public CallbackController(CregisCdkClient client) {
         this.client = client;
     }
 
@@ -643,6 +643,12 @@ try {
 ---
 
 ## 版本与变更
+
+### 2.0.2
+
+- 客户端类 `CregisClient` 重命名为 `CregisCdkClient`（`CregisClient` 保留为 `@Deprecated` 兼容别名）。
+- `AuthorizationResponse` 修正：`POST /api/thirdparty/oauth/authorizeUrl` 的响应仅包含 `authorizeUrl` 与 `expiresIn`，移除不存在的 `authorizationId`（原 `authorizeId`）字段；`MerchantRegisterResponse.authorizedId` 注释对齐 `authorizationId`。
+- `SdkInfo.SDK_VERSION` 同步为 `2.0.2`；README / 文档更新（中英文 README、接入模式与金库环境、授权页语言说明）。
 
 ### 2.0.1
 

@@ -1,6 +1,6 @@
 package io.github.cregiscdk.openplatform.spring.boot;
 
-import io.github.cregiscdk.openplatform.CregisClient;
+import io.github.cregiscdk.openplatform.CregisCdkClient;
 import io.github.cregiscdk.openplatform.core.config.SdkConfig;
 import io.github.cregiscdk.openplatform.core.http.HttpClient;
 import io.github.cregiscdk.openplatform.core.http.OkHttpClientAdapter;
@@ -24,8 +24,8 @@ public class CregisSdkAutoConfiguration {
     private static final Logger log = LoggerFactory.getLogger(CregisSdkAutoConfiguration.class);
 
     @Bean
-    @ConditionalOnMissingBean(CregisClient.class)
-    public CregisClient cregisClient(CregisSdkProperties properties) {
+    @ConditionalOnMissingBean(CregisCdkClient.class)
+    public CregisCdkClient cregisClient(CregisSdkProperties properties) {
         SdkConfig config = SdkConfig.builder()
                 .appId(properties.getAppId())
                 .appSecret(properties.getAppSecret())
@@ -39,7 +39,7 @@ public class CregisSdkAutoConfiguration {
         log.info("Initializing Cregis SDK with baseUrl={}, httpClientType={}",
                 config.getBaseUrl(), config.getHttpClientType());
 
-        return new CregisClient(config);
+        return new CregisCdkClient(config);
     }
 
     @Bean

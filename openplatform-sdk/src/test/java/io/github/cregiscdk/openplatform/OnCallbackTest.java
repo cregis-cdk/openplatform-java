@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Full-protocol callback tests for {@link CregisClient#onCallback(HttpServletRequest, Map, CallbackHandler)}.
+ * Full-protocol callback tests for {@link CregisCdkClient#onCallback(HttpServletRequest, Map, CallbackHandler)}.
  *
  * Exercises timestamp replay protection, appId binding and event propagation
  * on top of the pure signature tests in {@link CallbackServiceTest}.
@@ -32,16 +32,16 @@ class OnCallbackTest {
     private static final String APP_ID = "550e8400-e29b-41d4-a716-446655440000";
     private static final String APP_SECRET = "test-secret-key";
 
-    private static CregisClient client() {
-        return new CregisClient(SdkConfig.builder()
+    private static CregisCdkClient client() {
+        return new CregisCdkClient(SdkConfig.builder()
                 .appId(APP_ID)
                 .appSecret(APP_SECRET)
                 .baseUrl("http://localhost")
                 .build());
     }
 
-    private static CregisClient clientWithTolerance(long toleranceMs) {
-        return new CregisClient(SdkConfig.builder()
+    private static CregisCdkClient clientWithTolerance(long toleranceMs) {
+        return new CregisCdkClient(SdkConfig.builder()
                 .appId(APP_ID)
                 .appSecret(APP_SECRET)
                 .baseUrl("http://localhost")

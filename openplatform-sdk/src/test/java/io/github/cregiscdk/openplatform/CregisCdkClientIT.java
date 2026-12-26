@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 向后兼容:
  *   支持 -Dcregis.base.url=xxx 覆盖环境变量
  */
-class CregisClientIT {
+class CregisCdkClientIT {
 
     // ========== 测试凭证（仅从环境变量读取，不写入源码） ==========
     private static final String APP_ID = System.getenv("CREGIS_APP_ID");
@@ -61,7 +61,7 @@ class CregisClientIT {
 
     private static final String BASE_URL = resolveBaseUrl();
 
-    private static CregisClient client;
+    private static CregisCdkClient client;
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeAll
@@ -84,7 +84,7 @@ class CregisClientIT {
                 .readTimeout(60)
                 .build();
 
-        client = new CregisClient(config);
+        client = new CregisCdkClient(config);
         System.out.println("========================================");
         System.out.println("Cregis SDK Integration Test");
         System.out.println("Base URL: " + BASE_URL);
@@ -231,7 +231,7 @@ class CregisClientIT {
         @DisplayName("缺少 appId 抛 IllegalStateException")
         void missingAppId() {
             assertThrows(IllegalStateException.class, () ->
-                    new CregisClient(SdkConfig.builder()
+                    new CregisCdkClient(SdkConfig.builder()
                             .appSecret("secret")
                             .baseUrl("http://localhost")
                             .build()));
@@ -241,7 +241,7 @@ class CregisClientIT {
         @DisplayName("缺少 appSecret 抛 IllegalStateException")
         void missingAppSecret() {
             assertThrows(IllegalStateException.class, () ->
-                    new CregisClient(SdkConfig.builder()
+                    new CregisCdkClient(SdkConfig.builder()
                             .appId("app-id")
                             .baseUrl("http://localhost")
                             .build()));
@@ -251,14 +251,14 @@ class CregisClientIT {
         @DisplayName("缺少 baseUrl 抛 IllegalStateException")
         void missingBaseUrl() {
             assertThrows(IllegalStateException.class, () ->
-                    new CregisClient(SdkConfig.builder()
+                    new CregisCdkClient(SdkConfig.builder()
                             .appId("app-id")
                             .appSecret("secret")
                             .build()));
         }
 
         @Test
-        @DisplayName("CregisClient.toString() 不暴露 appSecret")
+        @DisplayName("CregisCdkClient.toString() 不暴露 appSecret")
         void toStringHidesSecret() {
             String str = client.toString();
             assertFalse(str.contains(APP_SECRET), "toString should not expose appSecret");

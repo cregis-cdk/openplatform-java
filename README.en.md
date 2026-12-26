@@ -25,14 +25,14 @@
 
 The official Java SDK for the Cregis Custody Open Platform, covering all business APIs: **OAuth authorization, Treasury Units, addresses, coins / fund control / whitelist, payout / pooling, task approval, merchant & enterprise users, Board (guardians), transaction records, and callback signature verification**.
 
-**Current version: 2.0.1**
+**Current version: 2.0.2**
 
 **Key Features**
 
 - Sync + async: every API provides a synchronous method and a corresponding `...Async` method; async methods return `CompletableFuture<T>`
 - Automatic signing: both Basic and Resource signatures are computed by the SDK, so you never have to assemble the signature string by hand
 - Serialization matches the gateway: nested object keys are sorted recursively, array element order is preserved, objects inside arrays are sorted, and fields whose value is `null` are omitted
-- Unified entry point `CregisClient`, with services obtained per domain: `oauth()`, `treasury()`, `payout()`, `transaction()`, `merchant()`, `user()`, `board()`, `fundControl()`, `whitelist()`, `callback()`
+- Unified entry point `CregisCdkClient`, with services obtained per domain: `oauth()`, `treasury()`, `payout()`, `transaction()`, `merchant()`, `user()`, `board()`, `fundControl()`, `whitelist()`, `callback()`
 - Unified error model `CregisSdkException`: retains the original business code and provides `SdkErrorCode` categorization and retryability checks
 - Built-in callback signature verification `onCallback` (validates `X-App-Id`, the `X-Timestamp` time window, and HMAC-SHA256)
 - Default OkHttp HTTP client, with optional `openplatform-http-netty` (Netty); Spring Boot auto-configuration provided
@@ -109,14 +109,14 @@ The Open Platform supports three access modes. **The vault runtime environment (
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-sdk</artifactId>
-    <version>2.0.1</version>
+    <version>2.0.2</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```groovy
-implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.1'
+implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.2'
 ```
 
 Maven Central page: <https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>.
@@ -154,7 +154,7 @@ The Java package root is `io.github.cregiscdk.openplatform`.
 ## Quick Start
 
 ```java
-import io.github.cregiscdk.openplatform.CregisClient;
+import io.github.cregiscdk.openplatform.CregisCdkClient;
 import io.github.cregiscdk.openplatform.core.config.SdkConfig;
 import io.github.cregiscdk.openplatform.dto.model.PayTo;
 import io.github.cregiscdk.openplatform.dto.request.*;
@@ -168,7 +168,7 @@ SdkConfig config = SdkConfig.builder()
         .baseUrl("https://custody-sit.cregis.ae/openplatform")
         .build();
 
-CregisClient client = new CregisClient(config);
+CregisCdkClient client = new CregisCdkClient(config);
 
 // 1. Get the authorization URL (Basic signature)
 AuthorizationResponse auth = client.oauth().getAuthorizationUrl(
@@ -230,7 +230,7 @@ SdkConfig config = SdkConfig.builder()
         .baseUrl("https://custody-sit.cregis.ae/openplatform")
         .build();
 
-CregisClient client = new CregisClient(config);          // Default OkHttp
+CregisCdkClient client = new CregisCdkClient(config);          // Default OkHttp
 ```
 
 | Field | Type | Default | Description |
@@ -246,7 +246,7 @@ CregisClient client = new CregisClient(config);          // Default OkHttp
 | `webhookPath` | `String` | `/cregis/callback` | Reserved field (currently unused by the client) |
 | `callbackTimestampToleranceMs` | `long` | `300000` (5 minutes) | Maximum allowed clock skew for the callback `X-Timestamp` (milliseconds); set to `0` to disable time-window validation |
 
-If any of `appId` / `appSecret` / `baseUrl` is missing or empty, `new CregisClient(config)` throws `IllegalStateException`.
+If any of `appId` / `appSecret` / `baseUrl` is missing or empty, `new CregisCdkClient(config)` throws `IllegalStateException`.
 
 Custom HTTP implementation:
 
@@ -254,7 +254,7 @@ Custom HTTP implementation:
 import io.github.cregiscdk.openplatform.http.netty.NettyHttpClientAdapter;
 
 // Netty implementation (requires openplatform-http-netty and io.netty:netty-all)
-CregisClient nettyClient = new CregisClient(config, new NettyHttpClientAdapter(10));
+CregisCdkClient nettyClient = new CregisCdkClient(config, new NettyHttpClientAdapter(10));
 ```
 
 ### Spring Boot Starter
@@ -263,7 +263,7 @@ CregisClient nettyClient = new CregisClient(config, new NettyHttpClientAdapter(1
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-spring-boot-starter</artifactId>
-    <version>2.0.1</version>
+    <version>2.0.2</version>
 </dependency>
 ```
 
@@ -281,7 +281,7 @@ cregis:
     max-retries: 3
 ```
 
-The auto-configuration registers `CregisClient` and `HttpClient` beans (both annotated with `@ConditionalOnMissingBean`); when `http-client-type: netty` is set, it registers a `NettyHttpClientAdapter` bean (you must add `openplatform-http-netty` and `io.netty:netty-all` yourself).
+The auto-configuration registers `CregisCdkClient` and `HttpClient` beans (both annotated with `@ConditionalOnMissingBean`); when `http-client-type: netty` is set, it registers a `NettyHttpClientAdapter` bean (you must add `openplatform-http-netty` and `io.netty:netty-all` yourself).
 
 ---
 
@@ -304,7 +304,7 @@ For every request, the SDK automatically builds the `{ "basic": {...}, "business
 
 ## API Reference
 
-All services are obtained through `CregisClient`: `oauth()`, `treasury()`, `payout()`, `transaction()`, `merchant()`, `user()`, `board()`, `fundControl()`, `whitelist()`, `callback()`; the callback entry point `onCallback(...)` lives directly on `CregisClient`.
+All services are obtained through `CregisCdkClient`: `oauth()`, `treasury()`, `payout()`, `transaction()`, `merchant()`, `user()`, `board()`, `fundControl()`, `whitelist()`, `callback()`; the callback entry point `onCallback(...)` lives directly on `CregisCdkClient`.
 
 Async versions are uniformly the method name + `Async`, returning `CompletableFuture<T>` (not repeated in the tables below).
 
@@ -470,7 +470,7 @@ With event:    HMAC-SHA256(appSecret, appId + "." + event + "." + timestamp + ".
 ### Using `onCallback` in Spring MVC
 
 ```java
-import io.github.cregiscdk.openplatform.CregisClient;
+import io.github.cregiscdk.openplatform.CregisCdkClient;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
@@ -479,9 +479,9 @@ import java.util.Map;
 @RestController
 public class CallbackController {
 
-    private final CregisClient client;
+    private final CregisCdkClient client;
 
-    public CallbackController(CregisClient client) {
+    public CallbackController(CregisCdkClient client) {
         this.client = client;
     }
 
@@ -643,6 +643,12 @@ The categories and "retryable" flags are SDK-side conventions, in one-to-one cor
 ---
 
 ## Versions & Changes
+
+### 2.0.2
+
+- Renamed the client class `CregisClient` to `CregisCdkClient` (`CregisClient` is kept as a `@Deprecated` compatibility alias).
+- Fixed `AuthorizationResponse`: the `POST /api/thirdparty/oauth/authorizeUrl` response only contains `authorizeUrl` and `expiresIn`; removed the non-existent `authorizationId` (formerly `authorizeId`) field. Aligned `MerchantRegisterResponse.authorizedId` documentation with `authorizationId`.
+- Synced `SdkInfo.SDK_VERSION` to `2.0.2`; documentation updates (Chinese/English READMEs, access modes & vault environment, authorization page language notes).
 
 ### 2.0.1
 

@@ -11,7 +11,7 @@ public final class SdkInfo {
     public static final String SDK_NAME = "io.github.cregis-cdk:openplatform-sdk";
 
     /** SDK version — bump together with pom.xml */
-    public static final String SDK_VERSION = "2.0.1";
+    public static final String SDK_VERSION = "2.0.2";
 
     /** Implementation language reported to the gateway */
     public static final String SDK_LANGUAGE = "java";
