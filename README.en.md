@@ -25,7 +25,7 @@
 
 The official Java SDK for the Cregis Custody Open Platform, covering all business APIs: **OAuth authorization, Treasury Units, addresses, coins / fund control / whitelist, payout / pooling, task approval, merchant & enterprise users, Board (guardians), transaction records, and callback signature verification**.
 
-**Current version: 2.0.2**
+**Current version: 2.0.3**
 
 **Key Features**
 
@@ -109,14 +109,14 @@ The Open Platform supports three access modes. **The vault runtime environment (
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-sdk</artifactId>
-    <version>2.0.2</version>
+    <version>2.0.3</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```groovy
-implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.2'
+implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.3'
 ```
 
 Maven Central page: <https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>.
@@ -263,7 +263,7 @@ CregisCdkClient nettyClient = new CregisCdkClient(config, new NettyHttpClientAda
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-spring-boot-starter</artifactId>
-    <version>2.0.2</version>
+    <version>2.0.3</version>
 </dependency>
 ```
 
@@ -643,6 +643,11 @@ The categories and "retryable" flags are SDK-side conventions, in one-to-one cor
 ---
 
 ## Versions & Changes
+
+### 2.0.3
+
+- Removed the `appId` field from `MerchantRegisterRequest`: the gateway injects `basic.appId` from the Basic credentials, so callers no longer pass it (the field was redundant and could disagree with the actual caller).
+- Synced `SdkInfo.SDK_VERSION` to `2.0.3`; documentation updates (Chinese/English READMEs, dependency coordinate examples).
 
 ### 2.0.2
 

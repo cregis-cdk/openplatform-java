@@ -25,7 +25,7 @@
 
 Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元（Treasury Unit）、地址、币种 / 资金控制 / 白名单、出金 / 归集、任务审批、商户与企业用户、Board（护卫队）、交易记录、回调验签** 全部业务接口。
 
-**当前版本：2.0.2**
+**当前版本：2.0.3**
 
 **特性要点**
 
@@ -109,14 +109,14 @@ Cregis 托管开放平台官方 Java SDK，覆盖 **OAuth 授权、财务单元�
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-sdk</artifactId>
-    <version>2.0.2</version>
+    <version>2.0.3</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```groovy
-implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.2'
+implementation 'io.github.cregis-cdk:openplatform-sdk:2.0.3'
 ```
 
 Maven Central 页面：<https://central.sonatype.com/artifact/io.github.cregis-cdk/openplatform-sdk>。
@@ -263,7 +263,7 @@ CregisCdkClient nettyClient = new CregisCdkClient(config, new NettyHttpClientAda
 <dependency>
     <groupId>io.github.cregis-cdk</groupId>
     <artifactId>openplatform-spring-boot-starter</artifactId>
-    <version>2.0.2</version>
+    <version>2.0.3</version>
 </dependency>
 ```
 
@@ -643,6 +643,11 @@ try {
 ---
 
 ## 版本与变更
+
+### 2.0.3
+
+- `MerchantRegisterRequest` 移除 `appId` 字段：网关按 Basic 凭证注入 `basic.appId`，调用方无需再传（原字段为冗余且易与实际调用方不一致）。
+- `SdkInfo.SDK_VERSION` 同步为 `2.0.3`；README / 文档更新（中英文 README、依赖坐标示例）。
 
 ### 2.0.2
 
