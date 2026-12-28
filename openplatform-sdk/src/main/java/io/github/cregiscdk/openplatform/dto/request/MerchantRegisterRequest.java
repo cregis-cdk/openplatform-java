@@ -15,8 +15,6 @@ import java.util.List;
 public class MerchantRegisterRequest {
     /** 企业法定名称 */
     private String legalName;
-    /** 开发者ID */
-    private String appId;
     /** 别名 */
     private String alias;
     /** 企业联系邮箱 */

@@ -163,7 +163,7 @@ class ServiceFunctionalTest {
         enqueueSuccess("{\"ecode\":\"E1\",\"resourceAccessKey\":\"rak\",\"alreadyExists\":false}");
         MerchantService svc = new MerchantService(config, http);
 
-        MerchantRegisterResponse result = svc.registerMerchant(MerchantRegisterRequest.builder().legalName("Acme").appId(APP_ID).build());
+        MerchantRegisterResponse result = svc.registerMerchant(MerchantRegisterRequest.builder().legalName("Acme").build());
 
         assertNotNull(result);
         assertEquals("E1", result.getEcode());
@@ -178,7 +178,7 @@ class ServiceFunctionalTest {
         MerchantService svc = new MerchantService(config, http);
 
         MerchantRegisterResponse result = svc.registerMerchant(
-                MerchantRegisterRequest.builder().legalName("Acme").appId(APP_ID).build(), RAK);
+                MerchantRegisterRequest.builder().legalName("Acme").build(), RAK);
 
         assertNotNull(result);
         assertEquals("E1", result.getEcode());

@@ -332,7 +332,7 @@ SDK 自动为每次请求构造 `{ "basic": {...}, "business": {...} }` 请求�
 | `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest)` | 三方平台注册企业（Basic 签名），`POST /api/thirdparty/merchant/register`，幂等 | `ecode` / `vaultCode` / `authorizedId` / `alreadyExists` | `400036`、`400067`、`400099`、`400103`、`400109`、`400438` |
 | `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest, String authorizationId)` | 同上，但传入 `authorizationId` 后按 Resource 签名并在 `basic.authorizationId` 携带 | 同上 | 同上 |
 
-`MerchantRegisterRequest`：必填 `legalName`、`appId`；可选 `alias`、`email`、`dbaName`、`jurisdiction`、`registrationNumber`、`dateOfIncorporation`、`taxId`、`entityType`、`networks`、`owner`。
+`MerchantRegisterRequest`：必填 `legalName`（`appId` 由网关按 `basic.appId` 自动注入，无需传递）；可选 `alias`、`email`、`dbaName`、`jurisdiction`、`registrationNumber`、`dateOfIncorporation`、`taxId`、`entityType`、`networks`、`owner`。
 
 `MerchantRegisterResponse.authorizedId`：网关在**首次注册成功**时返回的授权记录 ID（即 `authorizationId`），可直接作为后续请求的 `basic.authorizationId`；`alreadyExists=true` 时不返回。`resourceAccessKey` 为上游字段，经网关响应时会被剥离。
 

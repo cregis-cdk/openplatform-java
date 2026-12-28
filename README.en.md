@@ -332,7 +332,7 @@ Standard permission scopes (`GET /api/thirdparty/oauth/scopes` returns the same 
 | `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest)` | Register an enterprise via the third-party platform (Basic signature), `POST /api/thirdparty/merchant/register`, idempotent | `ecode` / `vaultCode` / `authorizedId` / `alreadyExists` | `400036`, `400067`, `400099`, `400103`, `400109`, `400438` |
 | `MerchantRegisterResponse registerMerchant(MerchantRegisterRequest, String authorizationId)` | Same as above, but when `authorizationId` is passed it uses the Resource signature and carries it in `basic.authorizationId` | Same as above | Same as above |
 
-`MerchantRegisterRequest`: required `legalName`, `appId`; optional `alias`, `email`, `dbaName`, `jurisdiction`, `registrationNumber`, `dateOfIncorporation`, `taxId`, `entityType`, `networks`, `owner`.
+`MerchantRegisterRequest`: required `legalName` (`appId` is injected by the gateway from `basic.appId`, no need to pass it); optional `alias`, `email`, `dbaName`, `jurisdiction`, `registrationNumber`, `dateOfIncorporation`, `taxId`, `entityType`, `networks`, `owner`.
 
 `MerchantRegisterResponse.authorizedId`: the authorization record ID returned by the gateway on **first successful registration** (that is, `authorizationId`), which can be used directly as `basic.authorizationId` for subsequent requests; it is not returned when `alreadyExists=true`. `resourceAccessKey` is an upstream field and is stripped by the gateway when responding.
 
